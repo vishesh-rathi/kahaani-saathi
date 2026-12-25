@@ -30,3 +30,25 @@ export const BHULAKKAD_VOICE = "kunal_hi_kids";
 export function findLanguage(code: unknown): Language | undefined {
   return LANGUAGES.find((l) => l.code === code);
 }
+
+// How each name can come out in Latin letters, whoever says it.
+const HEARD_AS: Record<LangCode, RegExp> = {
+  hi: /\bhind[iy]/,
+  bn: /\bb[ae]?[ao]?n?gg?[ao]*l/,
+  mr: /\bmar[ae]*t+h?[iy]/,
+  te: /\bt[ae]+l[aeiou]*g/,
+  ta: /\bt[ha]*[ae]*m[iy]+[lzr]/,
+  gu: /\bg[ou]+j[aeu]*r/,
+  kn: /\b[kc]+[ae]+n+[ae]*d/,
+  or: /\b(?:od|or)[iy]+[ay]*/,
+  ml: /\bmal[ae]*y[ae]*l/,
+  pa: /\b[pf][aou]+n?j[ae]*b/,
+};
+
+/** Finds the language someone named; failing that, the one they were speaking. */
+export function matchLanguage(latinTranscript: string, detected?: string | null): Language | undefined {
+  const heard = latinTranscript.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const named = LANGUAGES.filter((l) => HEARD_AS[l.code].test(heard));
+  if (named.length === 1) return named[0];
+  return heard.trim() ? LANGUAGES.find((l) => l.api === detected) : undefined;
+}

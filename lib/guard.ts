@@ -62,3 +62,8 @@ export function needText(value: unknown, maxLength: number): string {
   if (typeof value !== "string" || !value.trim() || value.length > maxLength) throw new BadRequest("bad_text");
   return value.trim();
 }
+
+export function needAudio(value: unknown): Blob {
+  if (!(value instanceof Blob) || value.size === 0 || value.size > 4_000_000) throw new BadRequest("bad_audio");
+  return value;
+}

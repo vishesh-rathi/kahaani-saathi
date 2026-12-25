@@ -6,6 +6,7 @@ A working MVP for a Sarvam AI hackathon, track "Read More Books".
 
 ## How it works
 
+0. **Choose a language.** The storyteller taps once and says its name. The app asks them to confirm in that language.
 1. **Tell.** The storyteller picks a picture, then talks. The app asks follow-up questions about what they just said.
 2. **Approve.** The answers become short pages in the storyteller's own words. They hear each page and keep it, hear it again or change it.
 3. **Read.** The child reads a page aloud, then taps to hear it. The adult listens to both and decides: next, or read again.
@@ -18,7 +19,7 @@ Every screen speaks, so the adult never has to read. A ready-made sample story (
 
 | Product | Used for |
 |---|---|
-| Saaras v4 | Transcribing the storyteller, word for word |
+| Saaras v4 | Recognising the spoken language choice, and transcribing the storyteller word for word |
 | Sarvam 105B | Follow-up questions, pages and new lines |
 | Bulbul | Every voice in the app, including Bhulakkad's |
 | Sarvam Prism | Scoring new lines, to throw out ones that make no sense |
@@ -47,7 +48,7 @@ Hindi, plus Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Odia, Malayalam 
 
 ## Privacy
 
-- The storyteller's recordings, and text made from them, are sent to Sarvam. That includes any names they say.
+- The storyteller's recordings, including the spoken language choice, and text made from them are sent to Sarvam. That includes any names they say.
 - The child is never recorded. The microphone is off while they read: see [the decision](docs/adr/0001-the-app-never-listens-to-the-child.md).
 - Books and recordings are kept in the browser on that device. There is no account or database, and deleting a book deletes its recordings from the device.
 

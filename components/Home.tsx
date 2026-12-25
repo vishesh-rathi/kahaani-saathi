@@ -1,49 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { LANGUAGES, type LangCode } from "@/lib/languages";
+import { useEffect } from "react";
+import type { LangCode } from "@/lib/languages";
 import { phrase, phraseAudio } from "@/lib/phrases";
 import { play, stop, unlock } from "@/lib/player";
 import type { Book } from "@/lib/types";
 import { isAwake } from "@/lib/visit";
 import { Bhulakkad, Icon, RoundButton, Screen } from "./ui";
-
-export function Languages({ onPick }: { onPick: (lang: LangCode) => void }) {
-  const [lit, setLit] = useState<LangCode>();
-
-  async function readAll() {
-    unlock();
-    for (const { code } of LANGUAGES) {
-      setLit(code);
-      if (!(await play(phraseAudio(code, "name")))) break;
-    }
-    setLit(undefined);
-  }
-  useEffect(() => stop, []);
-
-  return (
-    <Screen>
-      <h1>कहानी साथी</h1>
-      <RoundButton icon="speaker" tone="red" size="big" hideLabel label="अपनी भाषा सुनकर चुनिए / Hear the languages" onClick={readAll} />
-      <div className="languages">
-        {LANGUAGES.map((l) => (
-          <button
-            key={l.code}
-            lang={l.code}
-            className={lit === l.code ? "card lit" : "card"}
-            onClick={() => {
-              unlock();
-              onPick(l.code);
-            }}
-          >
-            {l.name}
-            {l.beta && <small>beta</small>}
-          </button>
-        ))}
-      </div>
-    </Screen>
-  );
-}
 
 export function Home(props: {
   lang: LangCode;

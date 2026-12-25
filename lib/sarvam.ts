@@ -57,16 +57,29 @@ export async function speak(
   return { audio: await convert(FLASH, plain, lang, BHULAKKAD_VOICE, 20), expressive: false };
 }
 
-export async function transcribe(recording: Blob, lang: Language): Promise<string> {
+function asFile(recording: Blob): File {
   // Browsers send types such as "audio/webm;codecs=opus"; Sarvam wants the plain type.
   const type = recording.type.split(";")[0] || "audio/webm";
   const extension = type.includes("mp4") ? "m4a" : type.includes("wav") ? "wav" : type.includes("ogg") ? "ogg" : "webm";
-  const file = new File([recording], `answer.${extension}`, { type });
+  return new File([recording], `answer.${extension}`, { type });
+}
+
+export async function transcribe(recording: Blob, lang: Language): Promise<string> {
   const response = await client().speechToText.transcribe(
-    { file, model: "saaras:v4", mode: "verbatim", language_code: lang.api as SarvamAI.SpeechToTextLanguage },
+    // Verbatim keeps numbers as words, which is what a new reader needs.
+    { file: asFile(recording), model: "saaras:v4", mode: "verbatim", language_code: lang.api as SarvamAI.SpeechToTextLanguage },
     { timeoutInSeconds: 30, maxRetries: 1 },
   );
   return response.transcript.trim();
+}
+
+/** Hears a clip in an unknown language, and writes it in Latin letters. */
+export async function hearAnyLanguage(recording: Blob) {
+  const response = await client().speechToText.transcribe(
+    { file: asFile(recording), model: "saaras:v4", mode: "translit", language_code: "unknown" },
+    { timeoutInSeconds: 15, maxRetries: 1 },
+  );
+  return { latin: response.transcript.trim(), detected: response.language_code };
 }
 
 /** Quick reply for the live conversation. */

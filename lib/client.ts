@@ -1,4 +1,4 @@
-import type { LangCode } from "./languages";
+import { findLanguage, type LangCode } from "./languages";
 import { loadAudio, saveAudio } from "./store";
 import type { Book } from "./types";
 import type { PageDraft } from "./words";
@@ -19,6 +19,14 @@ export async function transcribe(audio: Blob, lang: LangCode): Promise<string> {
   form.set("audio", audio, "answer");
   form.set("lang", lang);
   return (await (await post("/api/transcribe", form, 45, false)).json()).transcript;
+}
+
+/** Which language someone named, or null if that was unclear or is not one we have. */
+export async function hearLanguage(audio: Blob): Promise<LangCode | null> {
+  const form = new FormData();
+  form.set("audio", audio, "answer");
+  const { lang } = await (await post("/api/language", form, 25, false)).json();
+  return findLanguage(lang)?.code ?? null;
 }
 
 export async function followUp(lang: LangCode, job: string, answers: string[]): Promise<string | null> {

@@ -47,7 +47,10 @@
     "labelHome": "घर",
     "labelTryAgain": "फिर से कोशिश करें",
     "labelLanguage": "भाषा",
-    "labelDelete": "किताब हटाएँ"
+    "labelDelete": "किताब हटाएँ",
+    "sayLanguage": "अपनी भाषा का नाम बोलिए। Say the name of your language.",
+    "listLanguages": "अब सब भाषाएँ सुनिए। अपनी भाषा सुनते ही हरा बटन दबाइए। Press the green button when you hear your language.",
+    "confirmLanguage": "हिन्दी में बात करें? हाँ, तो हरा बटन दबाइए। नहीं, तो लाल बटन।"
   },
   "bn": {
     "name": "বাংলা",
@@ -97,7 +100,8 @@
     "labelHome": "বাড়ি",
     "labelTryAgain": "আবার চেষ্টা করুন",
     "labelLanguage": "ভাষা",
-    "labelDelete": "বই মুছে ফেলুন"
+    "labelDelete": "বই মুছে ফেলুন",
+    "confirmLanguage": "বাংলায় কথা বলব? হ্যাঁ হলে সবুজ বোতাম টিপুন। না হলে লাল বোতাম।"
   },
   "mr": {
     "name": "मराठी",
@@ -147,7 +151,8 @@
     "labelHome": "घर",
     "labelTryAgain": "पुन्हा प्रयत्न करा",
     "labelLanguage": "भाषा",
-    "labelDelete": "पुस्तक काढा"
+    "labelDelete": "पुस्तक काढा",
+    "confirmLanguage": "मराठीत बोलूया का? हो, तर हिरवं बटण दाबा. नाही, तर लाल बटण."
   },
   "te": {
     "name": "తెలుగు",
@@ -197,7 +202,8 @@
     "labelHome": "హోమ్",
     "labelTryAgain": "మళ్లీ ప్రయత్నించండి",
     "labelLanguage": "భాష",
-    "labelDelete": "పుస్తకాన్ని తీసేయండి"
+    "labelDelete": "పుస్తకాన్ని తీసేయండి",
+    "confirmLanguage": "తెలుగులో మాట్లాడుకుందామా? అవును అయితే ఆకుపచ్చ బటన్ నొక్కండి. కాదంటే ఎర్ర బటన్."
   },
   "ta": {
     "name": "தமிழ்",
@@ -247,7 +253,8 @@
     "labelHome": "முகப்பு",
     "labelTryAgain": "மீண்டும் முயற்சி செய்யுங்கள்",
     "labelLanguage": "மொழி",
-    "labelDelete": "புத்தகத்தை நீக்கு"
+    "labelDelete": "புத்தகத்தை நீக்கு",
+    "confirmLanguage": "தமிழ்ல பேசலாமா? ஆமாம்னா பச்சை பொத்தானை அழுத்துங்க. இல்லைன்னா சிவப்பு பொத்தானை."
   },
   "gu": {
     "name": "ગુજરાતી",
@@ -297,7 +304,8 @@
     "labelHome": "ઘર",
     "labelTryAgain": "ફરી પ્રયત્ન કરો",
     "labelLanguage": "ભાષા",
-    "labelDelete": "પુસ્તક કાઢી નાખો"
+    "labelDelete": "પુસ્તક કાઢી નાખો",
+    "confirmLanguage": "ગુજરાતીમાં વાત કરીએ? હા, તો લીલું બટન દબાવો. ના, તો લાલ બટન."
   },
   "kn": {
     "name": "ಕನ್ನಡ",
@@ -347,7 +355,8 @@
     "labelHome": "ಮನೆ",
     "labelTryAgain": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
     "labelLanguage": "ಭಾಷೆ",
-    "labelDelete": "ಪುಸ್ತಕ ಅಳಿಸಿ"
+    "labelDelete": "ಪುಸ್ತಕ ಅಳಿಸಿ",
+    "confirmLanguage": "ಕನ್ನಡದಲ್ಲಿ ಮಾತನಾಡೋಣವೇ? ಹೌದು ಎಂದಾದರೆ ಹಸಿರು ಗುಂಡಿ ಒತ್ತಿ. ಇಲ್ಲ ಎಂದಾದರೆ ಕೆಂಪು ಗುಂಡಿ."
   },
   "or": {
     "name": "ଓଡ଼ିଆ",
@@ -397,7 +406,8 @@
     "labelHome": "ଘର",
     "labelTryAgain": "ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ",
     "labelLanguage": "ଭାଷା",
-    "labelDelete": "ବହି ହଟାନ୍ତୁ"
+    "labelDelete": "ବହି ହଟାନ୍ତୁ",
+    "confirmLanguage": "ଓଡ଼ିଆରେ କଥା ହେବା? ହଁ, ତେବେ ସବୁଜ ବଟନ୍ ଦବାନ୍ତୁ। ନା, ତେବେ ନାଲି ବଟନ୍।"
   },
   "ml": {
     "name": "മലയാളം",
@@ -447,7 +457,8 @@
     "labelHome": "വീട്",
     "labelTryAgain": "വീണ്ടും ശ്രമിക്കാം",
     "labelLanguage": "ഭാഷ",
-    "labelDelete": "പുസ്തകം നീക്കം ചെയ്യുക"
+    "labelDelete": "പുസ്തകം നീക്കം ചെയ്യുക",
+    "confirmLanguage": "മലയാളത്തിൽ സംസാരിക്കാമോ? അതെ എങ്കിൽ പച്ച ബട്ടൺ അമർത്തൂ. അല്ലെങ്കിൽ ചുവന്ന ബട്ടൺ."
   },
   "pa": {
     "name": "ਪੰਜਾਬੀ",
@@ -497,6 +508,7 @@
     "labelHome": "ਘਰ",
     "labelTryAgain": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
     "labelLanguage": "ਭਾਸ਼ਾ",
-    "labelDelete": "ਕਿਤਾਬ ਹਟਾਓ"
+    "labelDelete": "ਕਿਤਾਬ ਹਟਾਓ",
+    "confirmLanguage": "ਪੰਜਾਬੀ ਵਿੱਚ ਗੱਲ ਕਰੀਏ? ਹਾਂ, ਤਾਂ ਹਰਾ ਬਟਨ ਦਬਾਓ। ਨਹੀਂ, ਤਾਂ ਲਾਲ ਬਟਨ।"
   }
 }
