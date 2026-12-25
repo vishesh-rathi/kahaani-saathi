@@ -1,8 +1,31 @@
 # Kahaani Saathi
 
-A parent or grandparent who cannot read tells a memory aloud. It becomes a book their child learns to read from, and the same adult checks the reading by ear.
+A parent or grandparent who cannot read tells a childhood memory aloud. It becomes a book their child learns to read from, the same adult checks the reading by ear, and a forgetful elephant brings the child back to the book the next day.
 
-**Status:** early build for a Sarvam AI hackathon. So far there is one button that asks Bulbul to speak a Hindi greeting. Telling a story, reading it, and Bhulakkad the forgetful elephant come next.
+A working MVP for a Sarvam AI hackathon, track "Read More Books".
+
+## How it works
+
+1. **Tell.** The storyteller picks a picture, then talks. The app asks follow-up questions about what they just said.
+2. **Approve.** The answers become short pages in the storyteller's own words. They hear each page and keep it, hear it again or change it.
+3. **Read.** The child reads a page aloud, then taps to hear it. The adult listens to both and decides: next, or read again.
+4. **New lines.** A few new sentences made from the book's own words, so the child cannot just recite from memory.
+5. **Bhulakkad.** The next day, a small elephant retells the story and forgets two pages. The child finds each page and reads it to him.
+
+Every screen speaks, so the adult never has to read. A ready-made sample story (invented, in Hindi) works even if Sarvam cannot be reached.
+
+## Sarvam products
+
+| Product | Used for |
+|---|---|
+| Saaras v4 | Transcribing the storyteller, word for word |
+| Sarvam 105B | Follow-up questions, pages and new lines |
+| Bulbul | Every voice in the app, including Bhulakkad's |
+| Sarvam Prism | Scoring new lines, to throw out ones that make no sense |
+
+## Keeping the story true
+
+The AI may only delete words and cut sentences. Code checks that every page uses the storyteller's words, in the order they said them, and has not dropped a "not". Pages that fail are retried once; if that fails too, the transcript is cut up without AI. See [`lib/words.ts`](lib/words.ts).
 
 ## Run it
 
@@ -14,18 +37,25 @@ cp .env.example .env.local   # then add your key to .env.local
 npm run dev
 ```
 
-Open http://localhost:3000 and press the button.
+Open http://localhost:3000. Phones only allow the microphone over HTTPS, so use a deployed link there.
 
-## Sarvam products
+To deploy on Vercel, import the repo and add `SARVAM_API_KEY` as an environment variable.
 
-| Product | Used for | State |
-|---|---|---|
-| Bulbul v4 Flash | Speaking to the storyteller | Called in code, not yet run with a live key |
-| Saaras v4 | Transcribing the storyteller | Planned |
-| Sarvam 105B | Follow-up questions and pages | Planned |
+## Languages
 
-## What gets sent to Sarvam
+Hindi, plus Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Odia, Malayalam and Punjabi in **beta**: their text was machine-translated and has not been checked by fluent speakers. These are the Indian languages Bulbul can speak.
 
-At this stage, only the fixed greeting text. Once story recording is added, the storyteller's recordings and the text made from them, including any names they say, will be sent to Sarvam. The child is never recorded: see [the decision](docs/adr/0001-the-app-never-listens-to-the-child.md).
+## Privacy
+
+- The storyteller's recordings, and text made from them, are sent to Sarvam. That includes any names they say.
+- The child is never recorded. The microphone is off while they read: see [the decision](docs/adr/0001-the-app-never-listens-to-the-child.md).
+- Books and recordings are kept in the browser on that device. There is no account or database, and deleting a book deletes its recordings from the device.
+
+## Known limits
+
+- The app does not measure reading. The adult is the judge.
+- Clearing browser data deletes the books, and they do not move between devices.
+- The usage limit is counted separately by each server instance, so it slows abuse but does not cap spending.
+- There are no notifications: Bhulakkad is waiting when the app is opened.
 
 Project terms are in [GLOSSARY.md](GLOSSARY.md).

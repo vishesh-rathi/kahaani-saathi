@@ -21,7 +21,7 @@ The approved pages of one Story, in order.
 _Avoid_: Story (for the finished pages), document
 
 **Page**:
-One sentence of a Book, at most 8 words, taken from the Storyteller's own words.
+One short sentence of a Book, about 8 words and never more than 10, taken from the Storyteller's own words.
 _Avoid_: Line, slide, card
 
 **Starter**:
