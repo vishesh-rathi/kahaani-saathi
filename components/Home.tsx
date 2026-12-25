@@ -12,19 +12,24 @@ export function Home(props: {
   lang: LangCode;
   books: Book[];
   sample: Book;
+  /** Whether there is reading to do today. */
+  daily: "none" | "due" | "done";
+  onDaily: () => void;
   onNew: () => void;
   onOpen: (b: Book) => void;
   onVisit: (b: Book) => void;
   onDelete: (b: Book) => void;
   onLanguage: () => void;
 }) {
-  const { lang, books, sample, onNew, onOpen, onVisit, onDelete, onLanguage } = props;
+  const { lang, books, sample, daily, onDaily, onNew, onOpen, onVisit, onDelete, onLanguage } = props;
   const finished = [...books, sample].filter((b) => b.finishedOn);
-  const awake = finished.find(isAwake);
+  // Today's reading ends with Bhulakkad, so he only calls out once it is done.
+  const awake = daily === "due" ? undefined : finished.find(isAwake);
+  const welcome = daily === "due" ? "dailyHome" : "home";
   const sleeping = [...finished].sort((a, b) => (b.lastVisitOn ?? b.finishedOn!).localeCompare(a.lastVisitOn ?? a.finishedOn!))[0];
 
   useEffect(() => {
-    play(awake ? phraseAudio(awake.lang, "bForgot") : phraseAudio(lang, "home"));
+    play(awake ? phraseAudio(awake.lang, "bForgot") : phraseAudio(lang, welcome));
     return stop;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lang]);
@@ -41,10 +46,25 @@ export function Home(props: {
         <>
           <RoundButton icon="globe" size="small" hideLabel label={phrase(lang, "labelLanguage")} onClick={tap(onLanguage)} />
           <h1>कहानी साथी</h1>
-          <RoundButton icon="speaker" size="small" hideLabel label={phrase(lang, "labelHear")} onClick={() => { unlock(); play(phraseAudio(lang, "home")); }} />
+          <RoundButton icon="speaker" size="small" hideLabel label={phrase(lang, "labelHear")} onClick={() => { unlock(); play(phraseAudio(lang, welcome)); }} />
         </>
       }
-      foot={<RoundButton icon="mic" tone="red" size="big" label={phrase(lang, "labelNew")} onClick={tap(onNew)} />}
+      foot={
+        <>
+          <RoundButton icon="mic" tone="red" size={daily === "due" ? undefined : "big"} label={phrase(lang, "labelNew")} onClick={tap(onNew)} />
+          {daily !== "none" && (
+            <RoundButton
+              icon={daily === "due" ? "book" : "yes"}
+              // The voice says "the yellow button", so nothing else here may be yellow.
+              tone={daily === "due" ? "yellow" : "plain"}
+              size={daily === "due" ? "big" : undefined}
+              className={daily === "due" ? "calling" : ""}
+              label={phrase(lang, "labelToday")}
+              onClick={tap(onDaily)}
+            />
+          )}
+        </>
+      }
     >
       {awake ? (
         <button className="wake calling" onClick={tap(() => onVisit(awake))}>
@@ -54,7 +74,7 @@ export function Home(props: {
       ) : sleeping ? (
         <button className="wake" onClick={tap(() => onVisit(sleeping))}>
           <Bhulakkad mood="asleep" size={170} />
-          <span className="pill">{phrase(lang, "labelWake")}</span>
+          <span className={daily === "due" ? "pill quiet" : "pill"}>{phrase(lang, "labelWake")}</span>
         </button>
       ) : (
         <Bhulakkad mood="awake" size={170} />

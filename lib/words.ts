@@ -104,3 +104,8 @@ export function punctuate(text: string, lang: string): string {
   if (/[।॥.?!…]$/.test(trimmed)) return trimmed;
   return trimmed + (["hi", "bn", "or", "pa"].includes(lang) ? "।" : ".");
 }
+
+/** Every different word in a book, in order of first use. */
+export function bookWords(book: { pages: { text: string }[]; newLines: string[] }): string[] {
+  return [...new Set([...book.pages.map((p) => p.text), ...book.newLines].flatMap(words))];
+}

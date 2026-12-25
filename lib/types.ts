@@ -7,6 +7,17 @@ export interface Page {
   answer: number;
 }
 
+/** When a page the child has read should come back. */
+export interface Practice {
+  /** 0 after a stumble; higher after each clean reading that was due. */
+  step: number;
+  /** Local dates (YYYY-MM-DD). */
+  due: string;
+  seen: string;
+  /** Words the child needed help with. */
+  words: string[];
+}
+
 export interface Book {
   id: string;
   lang: LangCode;
@@ -21,5 +32,7 @@ export interface Book {
   finishedOn?: string;
   lastVisitOn?: string;
   lastForgotten: string[];
+  /** Plans by page or new-line id. */
+  practice?: Record<string, Practice>;
   sample?: boolean;
 }

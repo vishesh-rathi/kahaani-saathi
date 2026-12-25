@@ -11,7 +11,10 @@ A working MVP for a Sarvam AI hackathon, track "Read More Books".
 2. **Approve.** The answers become short pages in the storyteller's own words. They hear each page and keep it, hear it again or change it.
 3. **Read.** The child reads a page aloud, then taps to hear it. The adult listens to both and decides: next, or read again.
 4. **New lines.** A few new sentences made from the book's own words, so the child cannot just recite from memory.
-5. **Bhulakkad.** The next day, a small elephant retells the story and forgets two pages. The child finds each page and reads it to him.
+5. **Today's reading.** One button, about six pages a day. A page comes back the next day if the child stumbled, and after 3, 7 and then 14 days if they read it well. Any word can be tapped to hear it, and words that needed help are practised on their own first.
+6. **Bhulakkad.** The next day, a small elephant retells the story and forgets two pages. The child finds each page and reads it to him.
+
+The app learns what was hard only from the buttons people press (read again, or tapping a word), never by listening to the child. See [`lib/practice.ts`](lib/practice.ts).
 
 Every screen speaks, so the adult never has to read. A ready-made sample story (invented, in Hindi) works even if Sarvam cannot be reached.
 

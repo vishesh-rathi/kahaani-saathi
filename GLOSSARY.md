@@ -40,6 +40,18 @@ _Avoid_: Narrator, bot, assistant, mascot
 A Page that Bhulakkad cannot remember during a Visit, which the Reader finds and reads to him.
 _Avoid_: Quiz, question, missing line
 
+**Stumble**:
+A reading where the Storyteller pressed "read again" or the Reader tapped a word to hear it.
+_Avoid_: Mistake, error, failure
+
+**Hard Word**:
+A word the Reader tapped to hear, shown on its own before its Page the next time.
+_Avoid_: Vocabulary, flashcard
+
+**Today's Reading**:
+The day's short set of Pages, with those the Reader stumbled on first, followed by a Visit when Bhulakkad is awake.
+_Avoid_: Lesson, session, homework
+
 **Visit**:
 One retelling of a Book by Bhulakkad, with two Forgotten Pages that differ from the previous Visit's.
 _Avoid_: Session, quiz, lesson

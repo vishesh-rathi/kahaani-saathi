@@ -5,10 +5,11 @@ import { makeNewLines, prepare } from "@/lib/client";
 import { findLanguage, type LangCode } from "@/lib/languages";
 import { phrase, phraseAudio } from "@/lib/phrases";
 import { play, stop } from "@/lib/player";
+import { pickDaily, readingItems, reschedule, type Attempt, type ReadingItem } from "@/lib/practice";
 import { SAMPLE } from "@/lib/sample";
 import { deleteBook, listBooks, saveBook } from "@/lib/store";
 import type { Book } from "@/lib/types";
-import { today } from "@/lib/visit";
+import { isAwake, today } from "@/lib/visit";
 import { Approve } from "./Approve";
 import { Home } from "./Home";
 import { Languages } from "./Languages";
@@ -20,6 +21,8 @@ import { Visit } from "./Visit";
 type View =
   | { at: "loading" | "languages" | "home" | "starters" }
   | { at: "tell"; starter: StarterName }
+  | { at: "daily"; items: ReadingItem[] }
+  | { at: "dailyDone" }
   | { at: "approve" | "read" | "finished" | "visit"; id: string };
 
 export default function App() {
@@ -43,7 +46,13 @@ export default function App() {
   const home = () => setView({ at: "home" });
   // The sample's text comes from the code; only its progress is stored.
   const stored = books.find((b) => b.id === SAMPLE.id);
-  const sample: Book = { ...SAMPLE, finishedOn: stored?.finishedOn, lastVisitOn: stored?.lastVisitOn, lastForgotten: stored?.lastForgotten ?? [] };
+  const sample: Book = {
+    ...SAMPLE,
+    finishedOn: stored?.finishedOn,
+    lastVisitOn: stored?.lastVisitOn,
+    lastForgotten: stored?.lastForgotten ?? [],
+    practice: stored?.practice,
+  };
   const own = books.filter((b) => !b.sample);
   const find = (id: string) => (id === SAMPLE.id ? sample : own.find((b) => b.id === id));
 
@@ -52,19 +61,27 @@ export default function App() {
     saveBook(book).catch(() => {});
   }
 
-  function change(id: string, update: Partial<Book>) {
+  function change(id: string, update: (book: Book) => Partial<Book>) {
     setBooks((all) => {
-      const book = all.find((b) => b.id === id);
+      const book = all.find((b) => b.id === id) ?? (id === SAMPLE.id ? SAMPLE : undefined);
       if (!book) return all; // It was deleted in the meantime.
-      const next = { ...book, ...update };
+      const next = { ...book, ...update(book) };
       saveBook(next).catch(() => {});
-      return all.map((b) => (b.id === id ? next : b));
+      return [...all.filter((b) => b.id !== id), next];
     });
+  }
+
+  /** Plans when a page comes back. A word shown on its own is part of its page. */
+  function record(item: ReadingItem, attempt: Attempt) {
+    if (item.kind === "word") return;
+    change(item.book.id, (b) => ({
+      practice: { ...b.practice, [item.id]: reschedule(b.practice?.[item.id], attempt, today()) },
+    }));
   }
 
   async function addNewLines(book: Book) {
     const newLines = await makeNewLines(book.lang, book.pages.map((p) => p.text)).catch(() => []);
-    if (newLines.length) change(book.id, { newLines });
+    if (newLines.length) change(book.id, () => ({ newLines }));
   }
 
   if (view.at === "loading") return <Screen><Bhulakkad mood="awake" /></Screen>;
@@ -113,13 +130,15 @@ export default function App() {
     return (
       <Read
         key={book.id}
-        book={book}
+        lang={book.lang}
+        items={readingItems(book)}
+        intro="readIntro"
         onHome={home}
+        onAttempt={record}
         onFinished={() => {
-          const done = { ...book, finishedOn: book.finishedOn ?? today() };
-          keep(done);
-          prepare(done, done.pages, "bhulakkad");
-          setView({ at: "finished", id: done.id });
+          change(book.id, (b) => ({ finishedOn: b.finishedOn ?? today() }));
+          prepare(book, book.pages, "bhulakkad");
+          setView({ at: "finished", id: book.id });
         }}
       />
     );
@@ -131,14 +150,36 @@ export default function App() {
         book={book}
         onHome={home}
         onDone={(forgotten) => {
-          keep({ ...book, lastVisitOn: today(), lastForgotten: forgotten });
+          change(book.id, () => ({ lastVisitOn: today(), lastForgotten: forgotten }));
           home();
         }}
       />
     );
 
+  const speakable = [...own, sample].filter((b) => b.lang === lang);
+  if (view.at === "daily")
+    return (
+      <Read
+        lang={lang}
+        items={view.items}
+        intro="dailyIntro"
+        onHome={home}
+        onAttempt={record}
+        onFinished={() => {
+          localStorage.setItem("practisedOn", today());
+          // Bhulakkad is the reward, on the days he is awake.
+          const awake = speakable.find(isAwake);
+          setView(awake ? { at: "visit", id: awake.id } : { at: "dailyDone" });
+        }}
+      />
+    );
+  if (view.at === "dailyDone") return <DailyDone lang={lang} onHome={home} />;
+
+  const daily = pickDaily(speakable, today());
   return (
     <Home
+      daily={daily.length === 0 ? "none" : localStorage.getItem("practisedOn") === today() ? "done" : "due"}
+      onDaily={() => setView({ at: "daily", items: daily })}
       lang={lang}
       books={own}
       sample={sample}
@@ -154,6 +195,19 @@ export default function App() {
       }}
       onLanguage={() => setView({ at: "languages" })}
     />
+  );
+}
+
+function DailyDone({ lang, onHome }: { lang: LangCode; onHome: () => void }) {
+  useEffect(() => {
+    play(phraseAudio(lang, "dailyDone"));
+    return stop;
+  }, [lang]);
+  return (
+    <Screen foot={<RoundButton icon="home" size="big" label={phrase(lang, "labelHome")} onClick={onHome} />}>
+      <Bhulakkad mood="happy" />
+      <p className="question">{phrase(lang, "dailyDone")}</p>
+    </Screen>
   );
 }
 

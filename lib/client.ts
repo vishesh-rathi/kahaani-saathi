@@ -1,7 +1,7 @@
 import { findLanguage, type LangCode } from "./languages";
 import { loadAudio, saveAudio } from "./store";
 import type { Book } from "./types";
-import type { PageDraft } from "./words";
+import { bookWords, type PageDraft } from "./words";
 
 async function post(path: string, body: BodyInit, seconds: number, json = true): Promise<Response> {
   const response = await fetch(path, {
@@ -70,6 +70,12 @@ export function bookAudio(book: Book, id: string, text: string, who: "narrator" 
     audio.finally(() => loading.delete(cacheKey)).catch(() => {});
   }
   return audio;
+}
+
+/** Audio for one word. Made only when someone asks for it. */
+export function wordAudio(book: Book, word: string) {
+  // The sample's word clips are numbered, to keep Hindi out of file names.
+  return bookAudio(book, book.sample ? `w${bookWords(book).indexOf(word)}` : `w-${word}`, word);
 }
 
 /** Fetches a book's audio ahead of time, a few clips at once. Failures are retried when the clip is needed. */

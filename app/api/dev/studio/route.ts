@@ -3,6 +3,7 @@ import path from "node:path";
 import { findLanguage } from "@/lib/languages";
 import { BHULAKKAD_DELIVERY, SPOKEN } from "@/lib/phrases";
 import { SAMPLE } from "@/lib/sample";
+import { bookWords } from "@/lib/words";
 import { askJson, describe, speak, type Mood, type Speaker } from "@/lib/sarvam";
 
 // Makes the saved phrases and audio in this repo. It only runs under `npm run dev`.
@@ -35,6 +36,7 @@ Keys starting with "label" are button labels: one to three words. Keep colours, 
       ? [
           ...SAMPLE.pages.map((p) => ({ file: `sample/${p.id}.mp3`, text: p.text, who: "narrator" as const })),
           ...SAMPLE.newLines.map((text, i) => ({ file: `sample/n${i}.mp3`, text, who: "narrator" as const })),
+          ...bookWords(SAMPLE).map((text, i) => ({ file: `sample/w${i}.mp3`, text, who: "narrator" as const })),
           ...SAMPLE.pages.map((p) => ({ file: `sample/b-${p.id}.mp3`, text: p.text, who: "bhulakkad" as const, mood: "happy" as const })),
         ]
       : SPOKEN.filter((id) => phrases[code]?.[id]).map((id) => ({

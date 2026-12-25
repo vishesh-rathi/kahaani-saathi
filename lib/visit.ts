@@ -1,3 +1,4 @@
+import { isHard } from "./practice";
 import type { Book, Page } from "./types";
 
 /** Today in the family's own time zone, as YYYY-MM-DD. */
@@ -20,10 +21,11 @@ function shuffle<T>(items: T[]): T[] {
   return a;
 }
 
-/** Two pages to forget: never the first, and not the ones from last time if there is a choice. */
+/** Two pages to forget: never the first, not last time's if there is a choice, and hard ones before easy ones. */
 export function pickForgotten(book: Book): string[] {
   const candidates = book.pages.slice(1);
-  const fresh = shuffle(candidates.filter((p) => !book.lastForgotten.includes(p.id)));
+  const unused = shuffle(candidates.filter((p) => !book.lastForgotten.includes(p.id)));
+  const fresh = [...unused.filter((p) => isHard(book, p.id)), ...unused.filter((p) => !isHard(book, p.id))];
   const stale = shuffle(candidates.filter((p) => book.lastForgotten.includes(p.id)));
   return [...fresh, ...stale].slice(0, 2).map((p) => p.id);
 }
