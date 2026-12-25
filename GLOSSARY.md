@@ -1,0 +1,45 @@
+# Kahaani Saathi
+
+A family member's spoken memory becomes a book that a child learns to read from, with that same adult checking the reading by ear.
+
+## Language
+
+**Storyteller**:
+The parent or grandparent who tells the story, approves its pages and judges the reading. Assumed to be unable to read.
+_Avoid_: User, parent, narrator
+
+**Reader**:
+The child, about 6 to 8 years old, who reads the book aloud and is starting to read whole sentences.
+_Avoid_: User, student, learner
+
+**Story**:
+A true memory from the Storyteller's own childhood, told aloud.
+_Avoid_: Tale, folktale, content
+
+**Book**:
+The approved pages of one Story, in order.
+_Avoid_: Story (for the finished pages), document
+
+**Page**:
+One sentence of a Book, at most 8 words, taken from the Storyteller's own words.
+_Avoid_: Line, slide, card
+
+**Starter**:
+One of four spoken openings, such as "a time you got into trouble", that the Storyteller picks to begin a Story.
+_Avoid_: Prompt, topic, template
+
+**Follow-up**:
+A short spoken question about something the Storyteller just said, asked to draw out the rest of the Story.
+_Avoid_: Prompt, fixed question
+
+**Bhulakkad**:
+The small, forgetful elephant who retells a finished Book and asks the Reader for help with a forgotten Page. He forgets, but never states a wrong fact.
+_Avoid_: Narrator, bot, assistant, mascot
+
+**Forgotten Page**:
+A Page that Bhulakkad cannot remember during a Visit, which the Reader finds and reads to him.
+_Avoid_: Quiz, question, missing line
+
+**Visit**:
+One retelling of a Book by Bhulakkad, with two Forgotten Pages that differ from the previous Visit's.
+_Avoid_: Session, quiz, lesson

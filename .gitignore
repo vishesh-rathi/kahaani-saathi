@@ -1,0 +1,18 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
+.vercel
+
+# Secrets
+.env*
+!.env.example
+
+# Private planning notes and family recordings
+final-plan.md
+context/
+.scratch/
+.claude/
+recordings/
