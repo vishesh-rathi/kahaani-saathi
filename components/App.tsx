@@ -12,6 +12,7 @@ import { deleteBook, listBooks, saveBook } from "@/lib/store";
 import type { Book } from "@/lib/types";
 import { isAwake, today } from "@/lib/visit";
 import { Approve } from "./Approve";
+import { Books } from "./Books";
 import { Check } from "./Check";
 import { Home } from "./Home";
 import { Languages } from "./Languages";
@@ -23,7 +24,7 @@ import { Jumbo, RoundButton, Screen, type StarterName } from "./ui";
 import { Visit } from "./Visit";
 
 type View =
-  | { at: "loading" | "languages" | "home" | "starters" | "photo" | "safe" }
+  | { at: "loading" | "languages" | "home" | "starters" | "photo" | "books" | "safe" }
   | { at: "tell"; starter: StarterName }
   | { at: "daily" | "check"; items: ReadingItem[] }
   | { at: "dailyDone" }
@@ -216,6 +217,29 @@ export default function App() {
     );
   if (view.at === "dailyDone") return <DailyDone lang={lang} onHome={home} onCheck={onCheck} />;
 
+  const open = (b: Book) => {
+    if (b.approved && !b.sample && !b.photo && b.newLines.length === 0) addNewLines(b);
+    setView({ at: b.approved ? "read" : "approve", id: b.id });
+  };
+  const unsaved = own.some((b) => b.createdAt > Number(localStorage.getItem("savedAt") ?? 0));
+  if (view.at === "books")
+    return (
+      <Books
+        lang={lang}
+        books={own}
+        sample={sample}
+        onCheck={onCheck}
+        onSafe={() => setView({ at: "safe" })}
+        unsaved={unsaved}
+        onOpen={open}
+        onDelete={(b) => {
+          setBooks((all) => all.filter((x) => x.id !== b.id));
+          deleteBook(b.id).catch(() => {});
+        }}
+        onHome={home}
+      />
+    );
+
   const daily = pickDaily(speakable, today());
   return (
     <Home
@@ -226,19 +250,11 @@ export default function App() {
       sample={sample}
       onNew={() => setView({ at: "starters" })}
       onPhoto={() => setView({ at: "photo" })}
-      onOpen={(b) => {
-        if (b.approved && !b.sample && !b.photo && b.newLines.length === 0) addNewLines(b);
-        setView({ at: b.approved ? "read" : "approve", id: b.id });
-      }}
+      onBooks={() => setView({ at: "books" })}
+      onOpen={open}
       onVisit={(b) => setView({ at: "visit", id: b.id })}
-      onDelete={(b) => {
-        setBooks((all) => all.filter((x) => x.id !== b.id));
-        deleteBook(b.id).catch(() => {});
-      }}
       onLanguage={() => setView({ at: "languages" })}
-      onCheck={onCheck}
-      onSafe={() => setView({ at: "safe" })}
-      unsaved={own.some((b) => b.createdAt > Number(localStorage.getItem("savedAt") ?? 0))}
+      unsaved={unsaved}
     />
   );
 }

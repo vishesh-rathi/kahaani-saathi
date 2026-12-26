@@ -126,10 +126,13 @@ textarea.page { border: 3px dashed var(--line); font-family: inherit; color: inh
 
 .pill.quiet { background: var(--card); box-shadow: 0 0 0 2px var(--line); }
 
-.extras { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; }
-.extras .pill { position: relative; display: flex; align-items: center; gap: .5rem; font-size: 1.05rem; padding: .55rem 1.1rem; }
-.extras svg { width: 1.5rem; height: 1.5rem; }
-.unsaved::after { content: ""; position: absolute; top: -.2rem; right: .3rem; width: .85rem; height: .85rem; border-radius: 50%; background: var(--red); }
+.today { display: flex; align-items: center; justify-content: center; gap: 1rem; width: 100%; padding: 1.5rem 1rem; border-radius: 1.6rem; background: var(--yellow); box-shadow: 0 6px 0 #bd8a17; font-size: clamp(1.5rem, 7vw, 2rem); font-weight: 700; line-height: 1.25; }
+.today:active { transform: translateY(3px); }
+.today svg { flex: none; width: 3.2rem; height: 3.2rem; }
+.again { display: flex; align-items: center; gap: .5rem; }
+.again svg { width: 1.5rem; height: 1.5rem; color: var(--green); }
+.unsaved { position: relative; }
+.unsaved::after { content: ""; position: absolute; top: 0; right: calc(50% - 2.6rem); width: .85rem; height: .85rem; border-radius: 50%; background: var(--red); }
 
 /* Quick check */
 .choices .result { display: flex; align-items: center; gap: .8rem; text-align: left; font-size: 1.3rem; padding: .8rem 1rem; }
