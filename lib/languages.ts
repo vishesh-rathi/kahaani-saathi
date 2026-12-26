@@ -1,4 +1,4 @@
-export type LangCode = "hi" | "bn" | "gu" | "kn" | "ml" | "mr" | "or" | "pa" | "ta" | "te";
+export type LangCode = "hi" | "en" | "bn" | "gu" | "kn" | "ml" | "mr" | "or" | "pa" | "ta" | "te";
 
 export interface Language {
   code: LangCode;
@@ -14,6 +14,7 @@ export interface Language {
 
 export const LANGUAGES: Language[] = [
   { code: "hi", api: "hi-IN", english: "Hindi", name: "हिन्दी", narrator: "roopa_hi_conversational", beta: false },
+  { code: "en", api: "en-IN", english: "English", name: "English", narrator: "shabana_en_edtech", beta: false },
   { code: "bn", api: "bn-IN", english: "Bengali", name: "বাংলা", narrator: "roopa_bn_conversational", beta: true },
   { code: "mr", api: "mr-IN", english: "Marathi", name: "मराठी", narrator: "neha_mr_narration", beta: true },
   { code: "te", api: "te-IN", english: "Telugu", name: "తెలుగు", narrator: "kavitha_te_narration", beta: true },
@@ -35,6 +36,7 @@ export function findLanguage(code: unknown): Language | undefined {
 // How each name can come out in Latin letters, whoever says it.
 const HEARD_AS: Record<LangCode, RegExp> = {
   hi: /\bhind[iy]/,
+  en: /\b[aeio]+n+g+[lr]?[aei]*(?:s|z|j|l)/,
   bn: /\bb[ae]?[ao]?n?gg?[ao]*l/,
   mr: /\bmar[ae]*t+h?[iy]/,
   te: /\bt[ae]+l[aeiou]*g/,
@@ -55,6 +57,7 @@ export function matchLanguage(latinTranscript: string, detected?: string | null)
 }
 
 const SCRIPTS: [RegExp, LangCode[]][] = [
+  [/\p{Script=Latin}/gu, ["en"]],
   [/\p{Script=Devanagari}/gu, ["hi", "mr"]],
   [/\p{Script=Bengali}/gu, ["bn"]],
   [/\p{Script=Telugu}/gu, ["te"]],
@@ -66,10 +69,10 @@ const SCRIPTS: [RegExp, LangCode[]][] = [
   [/\p{Script=Gurmukhi}/gu, ["pa"]],
 ];
 
-/** The language of printed text, from its script. Undefined when it is mostly in one we cannot read out. */
+/** The language of printed text, from the script most of it is in. Undefined when there is none we can read out. */
 export function languageOfText(text: string, chosen: Language): Language | undefined {
   const [count, codes] = SCRIPTS.map(([script, codes]) => [text.match(script)?.length ?? 0, codes] as const).sort((a, b) => b[0] - a[0])[0];
-  if (count === 0 || count < (text.match(/[a-z]/gi)?.length ?? 0)) return undefined;
+  if (count === 0) return undefined;
   // Hindi and Marathi share a script, so the language already chosen decides.
   return codes.includes(chosen.code) ? chosen : findLanguage(codes[0]);
 }

@@ -16,6 +16,7 @@ import { Dots, RoundButton, Screen } from "./ui";
  * the buttons they press.
  */
 export function Read(props: {
+  /** What the app speaks to the adult. The page may be in another language. */
   lang: LangCode;
   items: ReadingItem[];
   intro: PhraseId;
@@ -157,7 +158,7 @@ export function Read(props: {
         )
       }
     >
-      <p className={`page ${item.kind}`} lang={lang}>
+      <p className={`page ${item.kind}`} lang={book.lang}>
         {item.kind === "word"
           ? item.text
           : item.text.split(/\s+/).map((shown, i) => {

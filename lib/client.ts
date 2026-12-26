@@ -61,7 +61,7 @@ const loading = new Map<string, Promise<string | Blob>>();
 /** Audio for a page or new line. It is made once, then kept with the book. */
 export function bookAudio(book: Book, id: string, text: string, who: "narrator" | "bhulakkad" = "narrator") {
   const name = who === "bhulakkad" ? `b-${id}` : id;
-  if (book.sample) return Promise.resolve(`/audio/sample/${name}.mp3`);
+  if (book.sample) return Promise.resolve(`/audio/${book.id}/${name}.mp3`);
   // Changing this number has every book spoken again, after a change of voice.
   const key = `${book.id}/v2-${name}`;
   const cacheKey = `${key}|${text}`;

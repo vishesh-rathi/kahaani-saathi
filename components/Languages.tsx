@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { hearLanguage } from "@/lib/client";
 import { findLanguage, LANGUAGES, type LangCode } from "@/lib/languages";
+import { appName } from "@/lib/name";
 import { phrase, phraseAudio } from "@/lib/phrases";
 import { play, stop, unlock } from "@/lib/player";
 import { record, type Recording } from "@/lib/recorder";
@@ -120,7 +121,7 @@ export function Languages({ onPick }: { onPick: (lang: LangCode) => void }) {
       top={
         <>
           <span className="gap" />
-          <h1>कहानी साथी</h1>
+          <h1>{appName()}</h1>
           <RoundButton icon="speaker" size="small" hideLabel label="सब भाषाएँ सुनिए / Hear all languages" onClick={() => { unlock(); list(); }} />
         </>
       }

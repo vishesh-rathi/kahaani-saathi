@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { loadAudio } from "@/lib/store";
 import type { LangCode } from "@/lib/languages";
+import { appName } from "@/lib/name";
 import { phrase, phraseAudio } from "@/lib/phrases";
 import { play, stop, unlock } from "@/lib/player";
 import type { Book } from "@/lib/types";
@@ -31,7 +32,7 @@ export function Home(props: {
   const sleeping = [...finished].sort((a, b) => (b.lastVisitOn ?? b.finishedOn!).localeCompare(a.lastVisitOn ?? a.finishedOn!))[0];
 
   useEffect(() => {
-    play(awake ? phraseAudio(awake.lang, "bForgot") : phraseAudio(lang, welcome));
+    play(awake ? phraseAudio(lang, "bForgot") : phraseAudio(lang, welcome));
     return stop;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lang]);
@@ -47,7 +48,7 @@ export function Home(props: {
       top={
         <>
           <RoundButton icon="globe" size="small" hideLabel label={phrase(lang, "labelLanguage")} onClick={tap(onLanguage)} />
-          <h1>कहानी साथी</h1>
+          <h1>{appName(lang)}</h1>
           <RoundButton icon="speaker" size="small" hideLabel label={phrase(lang, "labelHear")} onClick={() => { unlock(); play(phraseAudio(lang, welcome)); }} />
         </>
       }
@@ -72,7 +73,7 @@ export function Home(props: {
       {awake ? (
         <button className="wake calling" onClick={tap(() => onVisit(awake))}>
           <Bhulakkad mood="confused" />
-          <span className="question">{phrase(awake.lang, "bForgot")}</span>
+          <span className="question">{phrase(lang, "bForgot")}</span>
         </button>
       ) : sleeping ? (
         <button className="wake" onClick={tap(() => onVisit(sleeping))}>
@@ -98,7 +99,7 @@ export function Home(props: {
             </button>
           </div>
         ))}
-        <button className="book sample" lang="hi" onClick={tap(() => onOpen(sample))}>
+        <button className="book sample" lang={sample.lang} onClick={tap(() => onOpen(sample))}>
           <small>{phrase(lang, "labelSample")}</small>
           <span>{sample.pages[0].text}</span>
         </button>

@@ -14,7 +14,9 @@ export function words(text: string): string[] {
   return text
     .normalize("NFC")
     .toLowerCase()
-    .replace(/[^\p{L}\p{M}\p{N}\u200c\u200d\s]/gu, " ")
+    .replace(/’/g, "'")
+    // The mark in "don't" is part of the word; one around a word is not.
+    .replace(/(?!(?<=\p{Script=Latin})'(?=\p{Script=Latin}))[^\p{L}\p{M}\p{N}\u200c\u200d\s]/gu, " ")
     .split(/\s+/)
     .filter(Boolean);
 }
@@ -24,7 +26,9 @@ export function words(text: string): string[] {
 const NEGATIONS = new Set([
   "नहीं", "नही", "मत", "न", "नाही", "नको", "না", "নয়", "নি", "নেই", "નહીં", "નથી", "ના", "ਨਹੀਂ", "ਨਾ",
   "ନାହିଁ", "ନୁହେଁ", "இல்லை", "లేదు", "కాదు", "ಇಲ್ಲ", "ಅಲ್ಲ", "ഇല്ല", "അല്ല",
+  "not", "never", "no", "cannot", "nobody", "nothing", "without",
 ].map((w) => w.normalize("NFC")));
+const isNegation = (word: string) => NEGATIONS.has(word) || word.endsWith("n't");
 
 /**
  * True when the page uses only the Storyteller's words, in the order they were
@@ -42,11 +46,11 @@ export function isGrounded(page: string, transcript: string): boolean {
     let i = start + 1;
     for (; i < said.length && next < wanted.length; i++) {
       if (said[i] === wanted[next]) next++;
-      else if (NEGATIONS.has(said[i])) skippedNegation = true;
+      else if (isNegation(said[i])) skippedNegation = true;
     }
     if (next < wanted.length) return false;
     // "गया नहीं" puts the negation after the last word.
-    const trailing = i < said.length && NEGATIONS.has(said[i]);
+    const trailing = i < said.length && isNegation(said[i]);
     if (!skippedNegation && !trailing) return true;
   }
   return false;
@@ -100,7 +104,8 @@ export function usesOnlyBookWords(line: string, pages: string[]): boolean {
 
 /** Ends a page the way sentences end in that language, since speech arrives without punctuation. */
 export function punctuate(text: string, lang: string): string {
-  const trimmed = text.trim().replace(/[\s,;:–-]+$/, "");
+  let trimmed = text.trim().replace(/[\s,;:–-]+$/, "");
+  if (lang === "en") trimmed = trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
   if (/[।॥.?!…]$/.test(trimmed)) return trimmed;
   return trimmed + (["hi", "bn", "or", "pa"].includes(lang) ? "।" : ".");
 }
@@ -126,12 +131,15 @@ function printedSentences(text: string): string[] {
   const sentences: string[] = [];
   let lead = ""; // "1." or a stray mark belongs to the sentence after it.
   for (const part of parts) {
-    if (/\p{L}/u.test(part)) {
+    if (/(?:^|[\s"'“‘(])(?:Mr|Mrs|Ms|Dr|St|Prof|Shri|Smt|[A-Z])\.$/.test(part)) lead += part; // A short form, not an ending.
+    else if (!lead && sentences.length && /^\s*[a-z]/.test(part)) sentences[sentences.length - 1] += part.trimEnd(); // "Stop!" he said.
+    else if (/\p{L}/u.test(part)) {
       sentences.push((lead + part).trim());
       lead = "";
     } else lead += part;
   }
   if (lead.trim() && sentences.length) sentences[sentences.length - 1] += lead.trimEnd();
+  else if (/\p{L}/u.test(lead)) sentences.push(lead.trim());
   return sentences;
 }
 
@@ -142,7 +150,7 @@ function halve(sentence: string): string[] {
   const middle = all.length / 2;
   const cost = (i: number) => Math.abs(i - middle) - (/[,;:–-]$/.test(all[i - 1]) ? all.length / 4 : 0);
   let cut = Math.floor(middle);
-  for (let i = 3; i <= all.length - 3; i++) if (cost(i) < cost(cut)) cut = i;
+  for (let i = 4; i <= all.length - 4; i++) if (cost(i) < cost(cut)) cut = i;
   return [all.slice(0, cut).join(" "), all.slice(cut).join(" ")].flatMap(halve);
 }
 

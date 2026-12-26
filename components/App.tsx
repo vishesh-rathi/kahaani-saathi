@@ -6,7 +6,7 @@ import { findLanguage, type LangCode } from "@/lib/languages";
 import { phrase, phraseAudio } from "@/lib/phrases";
 import { play, stop } from "@/lib/player";
 import { firstUnread, pickDaily, readingItems, reschedule, type Attempt, type ReadingItem } from "@/lib/practice";
-import { SAMPLE } from "@/lib/sample";
+import { SAMPLES, sampleFor } from "@/lib/sample";
 import { deleteBook, listBooks, saveBook } from "@/lib/store";
 import type { Book } from "@/lib/types";
 import { isAwake, today } from "@/lib/visit";
@@ -46,16 +46,17 @@ export default function App() {
 
   const home = () => setView({ at: "home" });
   // The sample's text comes from the code; only its progress is stored.
-  const stored = books.find((b) => b.id === SAMPLE.id);
+  const example = sampleFor(lang);
+  const stored = books.find((b) => b.id === example.id);
   const sample: Book = {
-    ...SAMPLE,
+    ...example,
     finishedOn: stored?.finishedOn,
     lastVisitOn: stored?.lastVisitOn,
     lastForgotten: stored?.lastForgotten ?? [],
     practice: stored?.practice,
   };
   const own = books.filter((b) => !b.sample);
-  const find = (id: string) => (id === SAMPLE.id ? sample : own.find((b) => b.id === id));
+  const find = (id: string) => (id === example.id ? sample : own.find((b) => b.id === id));
 
   function keep(book: Book) {
     setBooks((all) => [...all.filter((b) => b.id !== book.id), book]);
@@ -64,7 +65,7 @@ export default function App() {
 
   function change(id: string, update: (book: Book) => Partial<Book>) {
     setBooks((all) => {
-      const book = all.find((b) => b.id === id) ?? (id === SAMPLE.id ? SAMPLE : undefined);
+      const book = all.find((b) => b.id === id) ?? SAMPLES.find((s) => s.id === id);
       if (!book) return all; // It was deleted in the meantime.
       const next = { ...book, ...update(book) };
       saveBook(next).catch(() => {});
@@ -142,7 +143,7 @@ export default function App() {
     return (
       <Read
         key={book.id}
-        lang={book.lang}
+        lang={lang}
         items={readingItems(book)}
         start={firstUnread(book)}
         intro="readIntro"
@@ -155,11 +156,12 @@ export default function App() {
         }}
       />
     );
-  if (book && view.at === "finished") return <Finished book={book} onHome={home} onWake={() => setView({ at: "visit", id: book.id })} />;
+  if (book && view.at === "finished") return <Finished lang={lang} onHome={home} onWake={() => setView({ at: "visit", id: book.id })} />;
   if (book && view.at === "visit")
     return (
       <Visit
         key={book.id}
+        lang={lang}
         book={book}
         onHome={home}
         onDone={(forgotten) => {
@@ -169,7 +171,7 @@ export default function App() {
       />
     );
 
-  // Families may read schoolbooks in more than one language; the sample is only for Hindi.
+  // Families may read schoolbooks in more than one language; the sample joins in only in its own language.
   const speakable = lang === sample.lang ? [...own, sample] : own;
   if (view.at === "daily")
     return (
@@ -226,22 +228,22 @@ function DailyDone({ lang, onHome }: { lang: LangCode; onHome: () => void }) {
   );
 }
 
-function Finished({ book, onHome, onWake }: { book: Book; onHome: () => void; onWake: () => void }) {
+function Finished({ lang, onHome, onWake }: { lang: LangCode; onHome: () => void; onWake: () => void }) {
   useEffect(() => {
-    play(phraseAudio(book.lang, "finished"));
+    play(phraseAudio(lang, "finished"));
     return stop;
-  }, [book.lang]);
+  }, [lang]);
   return (
     <Screen
       foot={
         <>
-          <RoundButton icon="home" label={phrase(book.lang, "labelHome")} onClick={onHome} />
-          <RoundButton icon="play" tone="yellow" size="big" label={phrase(book.lang, "labelWake")} onClick={onWake} />
+          <RoundButton icon="home" label={phrase(lang, "labelHome")} onClick={onHome} />
+          <RoundButton icon="play" tone="yellow" size="big" label={phrase(lang, "labelWake")} onClick={onWake} />
         </>
       }
     >
       <Bhulakkad mood="asleep" />
-      <p className="question">{phrase(book.lang, "finished")}</p>
+      <p className="question">{phrase(lang, "finished")}</p>
     </Screen>
   );
 }

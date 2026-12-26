@@ -13,7 +13,7 @@ Both are practised the same way.
 
 ## How it works
 
-0. **Choose a language.** The storyteller taps once and says its name. The app asks them to confirm in that language.
+0. **Choose a language.** The storyteller taps once and says its name. The schoolbook can be in another language: the app reads an English page in English while still guiding a Hindi-speaking parent in Hindi. The app asks them to confirm in that language.
 1. **Tell.** The storyteller picks a picture, then talks. The app asks follow-up questions about what they just said.
 2. **Approve.** The answers become short pages in the storyteller's own words. They hear each page and keep it, hear it again or change it.
 3. **Read.** The child reads a page aloud, then taps to hear it. The adult listens to both and decides: next, or read again.
@@ -23,7 +23,7 @@ Both are practised the same way.
 
 The app learns what was hard only from the buttons people press (read again, or tapping a word), never by listening to the child. See [`lib/practice.ts`](lib/practice.ts).
 
-Every screen speaks, so the adult never has to read. A ready-made sample story (invented, in Hindi) works even if Sarvam cannot be reached.
+Every screen speaks, so the adult never has to read. A ready-made sample story (invented, in Hindi and English) works even if Sarvam cannot be reached.
 
 ## Sarvam products
 
@@ -59,7 +59,7 @@ To deploy on Vercel, import the repo and add `SARVAM_API_KEY` as an environment 
 
 ## Languages
 
-Hindi, plus Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Odia, Malayalam and Punjabi in **beta**: their text was machine-translated and has not been checked by fluent speakers. These are the Indian languages Bulbul can speak.
+Hindi and English, plus Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Odia, Malayalam and Punjabi in **beta**: their text was machine-translated and has not been checked by fluent speakers. These are the languages Bulbul can speak.
 
 ## Privacy
 
@@ -71,7 +71,7 @@ Hindi, plus Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Odia, Malayalam 
 
 ## Known limits
 
-- Photo reading has been tried on made-up pages, not yet on a real schoolbook. It keeps the first 30 short pages of a photo, and cannot read English pages.
+- Photo reading has been tried on made-up pages, not yet on a real schoolbook. It keeps the first 30 short pages of a photo.
 - The app does not measure reading. The adult is the judge.
 - Clearing browser data deletes the books, and they do not move between devices.
 - Without a Redis store (see [Run it](#run-it)), each server copy counts usage alone, which slows abuse but does not cap spending.

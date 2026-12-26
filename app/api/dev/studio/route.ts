@@ -2,7 +2,7 @@ import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { findLanguage } from "@/lib/languages";
 import { DELIVERY, isBhulakkads, SPOKEN } from "@/lib/phrases";
-import { SAMPLE } from "@/lib/sample";
+import { sampleFor } from "@/lib/sample";
 import { bookWords } from "@/lib/words";
 import { askJson, describe, speak, type Mood, type Speaker } from "@/lib/sarvam";
 
@@ -31,13 +31,14 @@ Keys starting with "label" are button labels: one to three words. Keep colours, 
     return Response.json({ name: lang.name, ...translated });
   }
 
+  const sample = sampleFor(lang.code);
   const jobs: { file: string; text: string; who: Speaker; mood?: Mood; laugh?: boolean }[] =
     task === "sample"
       ? [
-          ...SAMPLE.pages.map((p) => ({ file: `sample/${p.id}.mp3`, text: p.text, who: "narrator" as const })),
-          ...SAMPLE.newLines.map((text, i) => ({ file: `sample/n${i}.mp3`, text, who: "narrator" as const })),
-          ...bookWords(SAMPLE).map((text, i) => ({ file: `sample/w${i}.mp3`, text, who: "narrator" as const })),
-          ...SAMPLE.pages.map((p) => ({ file: `sample/b-${p.id}.mp3`, text: p.text, who: "bhulakkad" as const, mood: "happy" as const })),
+          ...sample.pages.map((p) => ({ file: `${sample.id}/${p.id}.mp3`, text: p.text, who: "narrator" as const })),
+          ...sample.newLines.map((text, i) => ({ file: `${sample.id}/n${i}.mp3`, text, who: "narrator" as const })),
+          ...bookWords(sample).map((text, i) => ({ file: `${sample.id}/w${i}.mp3`, text, who: "narrator" as const })),
+          ...sample.pages.map((p) => ({ file: `${sample.id}/b-${p.id}.mp3`, text: p.text, who: "bhulakkad" as const, mood: "happy" as const })),
         ]
       : SPOKEN.filter((id) => phrases[code]?.[id]).map((id) => ({
           file: `${code}/${id}.mp3`,

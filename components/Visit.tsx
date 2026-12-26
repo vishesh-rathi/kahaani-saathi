@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { bookAudio, prepare } from "@/lib/client";
+import type { LangCode } from "@/lib/languages";
 import { phrase, phraseAudio, type PhraseId } from "@/lib/phrases";
 import { play, stop } from "@/lib/player";
 import type { Book } from "@/lib/types";
@@ -9,9 +10,8 @@ import { choicesFor, forVisit, pickForgotten } from "@/lib/visit";
 import { Bhulakkad, Dots, RoundButton, Screen, type ElephantMood } from "./ui";
 
 /** Bhulakkad retells the book, and needs help with two pages he has forgotten. */
-export function Visit({ book: whole, onHome, onDone }: { book: Book; onHome: () => void; onDone: (forgotten: string[]) => void }) {
+export function Visit({ lang, book: whole, onHome, onDone }: { lang: LangCode; book: Book; onHome: () => void; onDone: (forgotten: string[]) => void }) {
   const [book] = useState(() => forVisit(whole));
-  const lang = book.lang;
   const [forgotten] = useState(() => pickForgotten(book));
   const [at, setAt] = useState(-1); // -1 is his greeting; past the last page is his goodbye.
   const [phase, setPhase] = useState<"telling" | "choosing" | "reading">("telling");
@@ -104,20 +104,20 @@ export function Visit({ book: whole, onHome, onDone }: { book: Book; onHome: () 
     >
       <Bhulakkad mood={mood} size={phase === "telling" ? 220 : 150} />
       {phase === "telling" ? (
-        <p className={says ? "question" : "page"} lang={lang} aria-live="polite">{says ? phrase(lang, says) : page?.text}</p>
+        <p className={says ? "question" : "page"} lang={says ? lang : book.lang} aria-live="polite">{says ? phrase(lang, says) : page?.text}</p>
       ) : (
         <p className="prompt" role="status">{says && phrase(lang, says)}</p>
       )}
       {phase === "choosing" && (
         <div className="choices">
           {choices.map((c) => (
-            <button key={c.id} className="card" lang={lang} disabled={wrong.includes(c.id)} onClick={() => choose(c.id, c.text)}>
+            <button key={c.id} className="card" lang={book.lang} disabled={wrong.includes(c.id)} onClick={() => choose(c.id, c.text)}>
               {c.text}
             </button>
           ))}
         </div>
       )}
-      {phase === "reading" && <p className="page" lang={lang}>{page.text}</p>}
+      {phase === "reading" && <p className="page" lang={book.lang}>{page.text}</p>}
     </Screen>
   );
 }

@@ -88,7 +88,7 @@ async function correct(lines: string[], language: string, pages: string[]): Prom
 async function teacher(lines: string[], language: string): Promise<(string | undefined)[]> {
   if (lines.length === 0) return [];
   const reply = await ask(
-    `You are a strict ${language} school teacher. For each numbered ${language} sentence, write the same number and the sentence with its grammar corrected: missing or extra case markers, verb agreement in gender, number and person, and word order. If it is already correct, copy it exactly. Change nothing else and explain nothing.`,
+    `You are a strict ${language} school teacher. For each numbered ${language} sentence, write the same number and the sentence with its grammar corrected: missing or extra case markers, verb agreement in gender, number and person, ${language === "English" ? "articles, tense, " : ""}and word order. If it is already correct, copy it exactly. Change nothing else and explain nothing.`,
     lines.map((line, i) => `${i + 1}. ${line}`).join("\n"),
     { seconds: 20, maxTokens: 2400, temperature: 0, retries: 2 },
   );
