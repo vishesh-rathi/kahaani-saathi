@@ -3,7 +3,7 @@ import { speak } from "@/lib/sarvam";
 
 export const maxDuration = 60;
 
-export const POST = guarded(async (request) => {
+export const POST = guarded(1, async (request) => {
   const body = await readJson(request);
   const { audio } = await speak(
     needText(body.text, 300),

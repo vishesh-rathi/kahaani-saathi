@@ -11,7 +11,7 @@ const JOBS = {
   end: "ask how it all ended",
 };
 
-export const POST = guarded(async (request) => {
+export const POST = guarded(1, async (request) => {
   const body = await readJson(request);
   const lang = needLanguage(body.lang);
   const answers = needTexts(body.answers, 6, 2000);

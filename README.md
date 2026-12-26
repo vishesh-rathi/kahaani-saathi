@@ -33,7 +33,7 @@ Every screen speaks, so the adult never has to read. A ready-made sample story (
 | Document AI | Reading the photo of a schoolbook page |
 | Sarvam 105B | Follow-up questions, pages and new lines |
 | Bulbul | Every voice in the app, including Bhulakkad's |
-| Sarvam Prism | Finding the exercises on a schoolbook page, and throwing out new lines that make no sense |
+| Sarvam Prism | Finding the exercises on a schoolbook page, and throwing out new lines that make no sense or have mistakes |
 
 ## Keeping the story true
 
@@ -55,6 +55,8 @@ Open http://localhost:3000. Phones only allow the microphone over HTTPS, so use 
 
 To deploy on Vercel, import the repo and add `SARVAM_API_KEY` as an environment variable.
 
+**Usage limit.** A public link spends your Sarvam credits, so every request counts towards a limit per visitor (per minute and per day) and one for everybody (per day). To share the counts between all server copies, add an Upstash Redis database from the Vercel Marketplace, connect it to the project and deploy again. The app finds it by the `KV_REST_API_URL` and `KV_REST_API_TOKEN` variables Vercel adds. If Redis cannot be reached, each copy counts alone until it is back. See [`lib/limit.ts`](lib/limit.ts).
+
 ## Languages
 
 Hindi, plus Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Odia, Malayalam and Punjabi in **beta**: their text was machine-translated and has not been checked by fluent speakers. These are the Indian languages Bulbul can speak.
@@ -64,6 +66,7 @@ Hindi, plus Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Odia, Malayalam 
 - The storyteller's recordings, including the spoken language choice, and text made from them are sent to Sarvam. That includes any names they say.
 - Photos of schoolbook pages are sent to Sarvam. They are made smaller first, which also removes details such as where they were taken. Only a small copy is kept, on the device, as the cover.
 - The child is never recorded. The microphone is off while they read: see [the decision](docs/adr/0001-the-app-never-listens-to-the-child.md).
+- The usage limit stores a scrambled form of the visitor's network address for up to two days, and nothing else about them.
 - Books and recordings are kept in the browser on that device. There is no account or database, and deleting a book deletes its recordings from the device.
 
 ## Known limits
@@ -71,7 +74,7 @@ Hindi, plus Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Odia, Malayalam 
 - Photo reading has been tried on made-up pages, not yet on a real schoolbook. It keeps the first 30 short pages of a photo, and cannot read English pages.
 - The app does not measure reading. The adult is the judge.
 - Clearing browser data deletes the books, and they do not move between devices.
-- The usage limit is counted separately by each server instance, so it slows abuse but does not cap spending.
+- Without a Redis store (see [Run it](#run-it)), each server copy counts usage alone, which slows abuse but does not cap spending.
 - There are no notifications: Bhulakkad is waiting when the app is opened.
 
 Project terms are in [GLOSSARY.md](GLOSSARY.md).

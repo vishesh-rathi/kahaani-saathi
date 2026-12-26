@@ -1,36 +1,23 @@
 import "server-only";
 import { describe } from "./sarvam";
 import { findLanguage, type Language } from "./languages";
-
-const MINUTE = 60_000;
-const DAY = 24 * 60 * MINUTE;
-const PER_VISITOR_PER_MINUTE = 60;
-const PER_INSTANCE_PER_DAY = 4000;
-
-// Counts live in memory, so each server instance keeps its own. This slows down
-// abuse of the public link; the hard limit is the credit balance on the key.
-const visitors = new Map<string, { count: number; resets: number }>();
-let today = { count: 0, resets: 0 };
-
-function overLimit(request: Request): boolean {
-  const now = Date.now();
-  if (now > today.resets) today = { count: 0, resets: now + DAY };
-  if (visitors.size > 5000) for (const [k, v] of visitors) if (now > v.resets) visitors.delete(k);
-
-  const who = request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
-  let visitor = visitors.get(who);
-  if (!visitor || now > visitor.resets) visitors.set(who, (visitor = { count: 0, resets: now + MINUTE }));
-  return ++visitor.count > PER_VISITOR_PER_MINUTE || ++today.count > PER_INSTANCE_PER_DAY;
-}
+import { overLimit } from "./limit";
 
 export class BadRequest extends Error {}
 
-/** Wraps a route with the same-site check, the usage limit and error handling. */
-export function guarded(handler: (request: Request) => Promise<Response>) {
+/** Browsers always say where a POST came from, so one without that is not our page. */
+function isOurPage(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  const site = request.headers.get("sec-fetch-site");
+  return origin !== null && URL.canParse(origin) && new URL(origin).host === request.headers.get("host") && (site === null || site === "same-origin");
+}
+
+/** Wraps a route with the same-site check, the usage limit and error handling. `cost` is in units: a spoken line is 1. */
+export function guarded(cost: number, handler: (request: Request) => Promise<Response>) {
   return async (request: Request): Promise<Response> => {
-    const site = request.headers.get("sec-fetch-site");
-    if (site && site !== "same-origin") return Response.json({ error: "forbidden" }, { status: 403 });
-    if (overLimit(request)) return Response.json({ error: "too_many_requests" }, { status: 429 });
+    if (!isOurPage(request)) return Response.json({ error: "forbidden" }, { status: 403 });
+    const wait = await overLimit(request, cost);
+    if (wait) return Response.json({ error: "too_many_requests" }, { status: 429, headers: { "Retry-After": String(wait) } });
     try {
       return await handler(request);
     } catch (error) {

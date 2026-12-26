@@ -1,7 +1,7 @@
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { findLanguage } from "@/lib/languages";
-import { BHULAKKAD_DELIVERY, SPOKEN } from "@/lib/phrases";
+import { DELIVERY, isBhulakkads, SPOKEN } from "@/lib/phrases";
 import { SAMPLE } from "@/lib/sample";
 import { bookWords } from "@/lib/words";
 import { askJson, describe, speak, type Mood, type Speaker } from "@/lib/sarvam";
@@ -42,14 +42,15 @@ Keys starting with "label" are button labels: one to three words. Keep colours, 
       : SPOKEN.filter((id) => phrases[code]?.[id]).map((id) => ({
           file: `${code}/${id}.mp3`,
           text: phrases[code][id],
-          who: BHULAKKAD_DELIVERY[id] ? ("bhulakkad" as const) : ("narrator" as const),
-          ...BHULAKKAD_DELIVERY[id],
+          who: isBhulakkads(id) ? ("bhulakkad" as const) : ("narrator" as const),
+          ...DELIVERY[id],
         }));
 
-  const result = { made: 0, skipped: 0, expressive: 0, failed: [] as string[] };
+  const result = { made: 0, skipped: 0, standardVoice: [] as string[], failed: [] as string[] };
   const queue = jobs.filter((j) => !only || only.some((o) => j.file.endsWith(`/${o}.mp3`)));
   await Promise.all(
-    Array.from({ length: 4 }, async () => {
+    // Few at once: Sarvam allows 150 clips a minute.
+    Array.from({ length: 2 }, async () => {
       for (let job = queue.shift(); job; job = queue.shift()) {
         const file = path.join(process.cwd(), "public/audio", job.file);
         if (!only && (await access(file).then(() => true, () => false))) {
@@ -61,7 +62,7 @@ Keys starting with "label" are button labels: one to three words. Keep colours, 
           await mkdir(path.dirname(file), { recursive: true });
           await writeFile(file, audio);
           result.made++;
-          if (expressive) result.expressive++;
+          if (!expressive) result.standardVoice.push(job.file);
         } catch (error) {
           result.failed.push(`${job.file}: ${describe(error)}`);
         }

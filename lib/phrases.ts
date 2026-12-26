@@ -18,7 +18,14 @@ export function phraseAudio(lang: LangCode, id: PhraseId): string {
 
 export const SPOKEN = (Object.keys(data.hi) as PhraseId[]).filter((id) => !id.startsWith("label"));
 
-export const BHULAKKAD_DELIVERY: Partial<Record<PhraseId, { mood: Mood; laugh?: boolean }>> = {
+/** Phrases Bhulakkad says. */
+export const isBhulakkads = (id: PhraseId) => /^b[A-Z]/.test(id);
+
+/** How a phrase should sound. Instructions stay neutral, so they are clear. */
+export const DELIVERY: Partial<Record<PhraseId, { mood: Mood; laugh?: boolean }>> = {
+  making: { mood: "happy" },
+  finished: { mood: "happy" },
+  dailyDone: { mood: "happy" },
   bHello: { mood: "happy", laugh: true },
   bForgot: { mood: "confused" },
   bWrong: { mood: "confused" },

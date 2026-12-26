@@ -11,7 +11,7 @@ const LONGEST_LESSON = 30;
 const QUESTIONS_AT_ONCE = 40;
 
 /** Turns a photo of a printed page into short reading pages. No pages means it could not be read. */
-export const POST = guarded(async (request) => {
+export const POST = guarded(10, async (request) => {
   const form = await request.formData();
   const chosen = needLanguage(form.get("lang"));
   const blocks = await readPhoto(needImage(form.get("photo")), chosen);

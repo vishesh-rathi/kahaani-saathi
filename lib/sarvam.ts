@@ -24,16 +24,18 @@ async function convert(model: string, text: string, lang: Language, speaker: str
       speaker: speaker as SarvamAI.TextToSpeechSpeaker,
       language_code: lang.api as SarvamAI.TextToSpeechLanguage,
       output_audio_codec: "mp3",
-      pace: speaker === BHULAKKAD_VOICE ? 1 : 0.85,
     },
-    { timeoutInSeconds: seconds, maxRetries: 1 },
+    { timeoutInSeconds: seconds, maxRetries: model === FLASH ? 1 : 0 },
   );
   const audio = response.audios?.[0];
   if (!audio) throw new Error("Bulbul returned no audio");
   return Buffer.from(audio, "base64");
 }
 
-/** Speaks text as MP3. Bhulakkad uses the expressive model when it is set up and working. */
+/**
+ * Speaks text as MP3. The expressive model speaks when it is set up and working;
+ * otherwise the standard one does, in the same voice, so a book never changes reader.
+ */
 export async function speak(
   text: string,
   lang: Language,
@@ -42,19 +44,17 @@ export async function speak(
 ): Promise<{ audio: Buffer; expressive: boolean }> {
   // Brackets are how the expressive model marks emotions, so none may come from a story.
   const plain = text.replace(/[<>[\]]/g, " ").trim();
-  if (who === "narrator") {
-    return { audio: await convert(FLASH, plain, lang, lang.narrator, 20), expressive: false };
-  }
+  const voice = who === "narrator" ? lang.narrator : BHULAKKAD_VOICE;
   const expressive = process.env.EXPRESSIVE_TTS_MODEL;
   if (expressive) {
     try {
       const script = `${mood ? `<${mood}>` : ""}${plain}${laugh ? " [LAUGH]" : ""}`;
-      return { audio: await convert(expressive, script, lang, BHULAKKAD_VOICE, 28), expressive: true };
+      return { audio: await convert(expressive, script, lang, voice, 12), expressive: true };
     } catch (error) {
       console.warn("Expressive voice failed, using Flash:", describe(error));
     }
   }
-  return { audio: await convert(FLASH, plain, lang, BHULAKKAD_VOICE, 20), expressive: false };
+  return { audio: await convert(FLASH, plain, lang, voice, 20), expressive: false };
 }
 
 function asFile(recording: Blob): File {
@@ -110,7 +110,7 @@ export async function readPhoto(photo: Blob, lang: Language): Promise<{ text: st
 export async function ask(
   system: string,
   user: string,
-  { seconds = 7, maxTokens = 120, temperature = 0.6 } = {},
+  { seconds = 7, maxTokens = 120, temperature = 0.6, retries = 0 } = {},
 ): Promise<string> {
   const response = await client().chat.completionsV2(
     {
@@ -119,7 +119,7 @@ export async function ask(
       temperature,
       max_tokens: maxTokens,
     },
-    { timeoutInSeconds: seconds, maxRetries: 0 },
+    { timeoutInSeconds: seconds, maxRetries: retries },
   );
   return response.choices[0]?.message.content?.trim() ?? "";
 }
