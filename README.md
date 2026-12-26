@@ -20,6 +20,7 @@ Both are practised the same way.
 4. **New lines.** A few new sentences made from the book's own words, so the child cannot just recite from memory.
 5. **Today's reading.** One button, about six pages a day. A page comes back the next day if the child stumbled, and after 3, 7 and then 14 days if they read it well. Any word can be tapped to hear it, and words that needed help are practised on their own first.
 6. **Bhulakkad.** The next day, a small elephant retells the story and forgets two pages. The child finds each page and reads it to him.
+7. **Quick check.** Whenever the adult wants, the child reads up to five lines without help. The adult hears each one and says "read well" or "try tomorrow". There are no marks: what was hard comes back the next day.
 
 The app learns what was hard only from the buttons people press (read again, or tapping a word), never by listening to the child. See [`lib/practice.ts`](lib/practice.ts).
 
@@ -68,12 +69,13 @@ Hindi and English, plus Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Odia
 - The child is never recorded. The microphone is off while they read: see [the decision](docs/adr/0001-the-app-never-listens-to-the-child.md).
 - The usage limit stores a scrambled form of the visitor's network address for up to two days, and nothing else about them.
 - Books and recordings are kept in the browser on that device. There is no account or database, and deleting a book deletes its recordings from the device.
+- To move to a new phone, the family saves one file and sends it to themselves. It holds their books, their own recordings and the child's progress, and it is not encrypted, so it should only go to people they trust.
 
 ## Known limits
 
 - Photo reading has been tried on made-up pages, not yet on a real schoolbook. It keeps the first 30 short pages of a photo.
 - The app does not measure reading. The adult is the judge.
-- Clearing browser data deletes the books, and they do not move between devices.
+- Clearing browser data deletes the books, unless the family has saved a backup file. The app asks the browser to protect them and can be put on the home screen, which stops iPhones from clearing them after a week without a visit. On an iPhone, the home-screen app starts empty, so a backup has to be opened there.
 - Without a Redis store (see [Run it](#run-it)), each server copy counts usage alone, which slows abuse but does not cap spending.
 - There are no notifications: Bhulakkad is waiting when the app is opened.
 

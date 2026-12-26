@@ -56,6 +56,14 @@ _Avoid_: Vocabulary, flashcard
 The day's short set of Pages, with those the Reader stumbled on first, followed by a Visit when Bhulakkad is awake.
 _Avoid_: Lesson, session, homework
 
+**Quick Check**:
+Up to five lines, already read before, that the Reader reads without help while the Storyteller says how each went. It gives no mark.
+_Avoid_: Test, exam, quiz, score
+
+**Backup File**:
+One file holding a family's Books, recordings and progress, which they keep themselves.
+_Avoid_: Account, sync, export
+
 **Visit**:
 One retelling of a Book by Bhulakkad, with two Forgotten Pages that differ from the previous Visit's.
 _Avoid_: Session, quiz, lesson

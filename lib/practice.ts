@@ -70,6 +70,23 @@ export function pickDaily(books: Book[], date: string): ReadingItem[] {
     ]);
 }
 
+const CHECK_ITEMS = 5;
+export const FEWEST_TO_CHECK = 3;
+
+/** Lines for a quick check: ones already read, but not today if there is a choice. Hard ones first, then those not seen for longest. */
+export function pickCheck(books: Book[], date: string): ReadingItem[] {
+  return books
+    .flatMap((book) => readingItems(book).flatMap((item) => (book.practice?.[item.id] ? [{ item, plan: book.practice[item.id] }] : [])))
+    .sort(
+      (a, b) =>
+        Number(a.plan.seen === date) - Number(b.plan.seen === date) ||
+        Number(b.plan.step === 0) - Number(a.plan.step === 0) ||
+        a.plan.seen.localeCompare(b.plan.seen),
+    )
+    .slice(0, CHECK_ITEMS)
+    .map(({ item }) => item);
+}
+
 const rank = (plan: Practice, date: string) => (plan.due > date ? 2 : plan.step === 0 ? 0 : 1);
 
 /** Where to carry on in a book that was left halfway. */

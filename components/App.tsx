@@ -3,26 +3,29 @@
 import { useEffect, useState } from "react";
 import { makeNewLines, prepare } from "@/lib/client";
 import { findLanguage, type LangCode } from "@/lib/languages";
+import { protectBooks, watchForInstall } from "@/lib/install";
 import { phrase, phraseAudio } from "@/lib/phrases";
 import { play, stop } from "@/lib/player";
-import { firstUnread, pickDaily, readingItems, reschedule, type Attempt, type ReadingItem } from "@/lib/practice";
+import { FEWEST_TO_CHECK, firstUnread, pickCheck, pickDaily, readingItems, reschedule, type Attempt, type ReadingItem } from "@/lib/practice";
 import { SAMPLES, sampleFor } from "@/lib/sample";
 import { deleteBook, listBooks, saveBook } from "@/lib/store";
 import type { Book } from "@/lib/types";
 import { isAwake, today } from "@/lib/visit";
 import { Approve } from "./Approve";
+import { Check } from "./Check";
 import { Home } from "./Home";
 import { Languages } from "./Languages";
 import { Photo } from "./Photo";
 import { Read } from "./Read";
+import { Safe } from "./Safe";
 import { Starters, Tell } from "./Tell";
 import { Bhulakkad, RoundButton, Screen, type StarterName } from "./ui";
 import { Visit } from "./Visit";
 
 type View =
-  | { at: "loading" | "languages" | "home" | "starters" | "photo" }
+  | { at: "loading" | "languages" | "home" | "starters" | "photo" | "safe" }
   | { at: "tell"; starter: StarterName }
-  | { at: "daily"; items: ReadingItem[] }
+  | { at: "daily" | "check"; items: ReadingItem[] }
   | { at: "dailyDone" }
   | { at: "approve" | "read" | "finished" | "visit"; id: string };
 
@@ -39,6 +42,14 @@ export default function App() {
       setView({ at: saved ? "home" : "languages" });
     })();
   }, []);
+
+  useEffect(watchForInstall, []);
+
+  // Asked only once there is something to protect.
+  const hasBooks = books.length > 0;
+  useEffect(() => {
+    if (hasBooks) protectBooks();
+  }, [hasBooks]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -189,7 +200,21 @@ export default function App() {
         }}
       />
     );
-  if (view.at === "dailyDone") return <DailyDone lang={lang} onHome={home} />;
+  const check = pickCheck(speakable, today());
+  const onCheck = check.length >= FEWEST_TO_CHECK ? () => setView({ at: "check", items: check }) : undefined;
+  if (view.at === "check")
+    return <Check lang={lang} items={view.items} onHome={home} onAnswer={(item, well) => record(item, { stumbled: !well, words: [] })} />;
+  if (view.at === "safe")
+    return (
+      <Safe
+        lang={lang}
+        hasBooks={hasBooks}
+        onHome={home}
+        onSaved={() => localStorage.setItem("savedAt", String(Date.now()))}
+        onRestored={async () => setBooks(await listBooks())}
+      />
+    );
+  if (view.at === "dailyDone") return <DailyDone lang={lang} onHome={home} onCheck={onCheck} />;
 
   const daily = pickDaily(speakable, today());
   return (
@@ -211,17 +236,27 @@ export default function App() {
         deleteBook(b.id).catch(() => {});
       }}
       onLanguage={() => setView({ at: "languages" })}
+      onCheck={onCheck}
+      onSafe={() => setView({ at: "safe" })}
+      unsaved={own.some((b) => b.createdAt > Number(localStorage.getItem("savedAt") ?? 0))}
     />
   );
 }
 
-function DailyDone({ lang, onHome }: { lang: LangCode; onHome: () => void }) {
+function DailyDone({ lang, onHome, onCheck }: { lang: LangCode; onHome: () => void; onCheck?: () => void }) {
   useEffect(() => {
     play(phraseAudio(lang, "dailyDone"));
     return stop;
   }, [lang]);
   return (
-    <Screen foot={<RoundButton icon="home" size="big" label={phrase(lang, "labelHome")} onClick={onHome} />}>
+    <Screen
+      foot={
+        <>
+          {onCheck && <RoundButton icon="star" label={phrase(lang, "labelCheck")} onClick={onCheck} />}
+          <RoundButton icon="home" size="big" label={phrase(lang, "labelHome")} onClick={onHome} />
+        </>
+      }
+    >
       <Bhulakkad mood="happy" />
       <p className="question">{phrase(lang, "dailyDone")}</p>
     </Screen>

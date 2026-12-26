@@ -14,6 +14,11 @@ export function Home(props: {
   lang: LangCode;
   books: Book[];
   sample: Book;
+  /** Missing until enough has been read. */
+  onCheck?: () => void;
+  onSafe: () => void;
+  /** Some books are not in a backup yet. */
+  unsaved: boolean;
   /** Whether there is reading to do today. */
   daily: "none" | "due" | "done";
   onDaily: () => void;
@@ -24,7 +29,7 @@ export function Home(props: {
   onDelete: (b: Book) => void;
   onLanguage: () => void;
 }) {
-  const { lang, books, sample, daily, onDaily, onNew, onPhoto, onOpen, onVisit, onDelete, onLanguage } = props;
+  const { lang, books, sample, daily, onDaily, onNew, onPhoto, onOpen, onVisit, onDelete, onLanguage, onCheck, onSafe, unsaved } = props;
   const finished = [...books, sample].filter((b) => b.finishedOn);
   // Today's reading ends with Bhulakkad, so he only calls out once it is done.
   const awake = daily === "due" ? undefined : finished.find(isAwake);
@@ -77,12 +82,16 @@ export function Home(props: {
         </button>
       ) : sleeping ? (
         <button className="wake" onClick={tap(() => onVisit(sleeping))}>
-          <Bhulakkad mood="asleep" size={170} />
+          <Bhulakkad mood="asleep" size={140} />
           <span className={daily === "due" ? "pill quiet" : "pill"}>{phrase(lang, "labelWake")}</span>
         </button>
       ) : (
         <Bhulakkad mood="awake" size={170} />
       )}
+      <div className="extras">
+        {onCheck && <button className="pill quiet" onClick={tap(onCheck)}><Icon name="star" />{phrase(lang, "labelCheck")}</button>}
+        <button className={unsaved ? "pill quiet unsaved" : "pill quiet"} onClick={tap(onSafe)}><Icon name="shield" />{phrase(lang, "labelSafe")}</button>
+      </div>
       <div className="shelf">
         {[...books].sort((a, b) => b.createdAt - a.createdAt).map((b, i) => (
           <div key={b.id} className="spine">

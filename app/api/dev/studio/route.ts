@@ -18,7 +18,7 @@ export async function POST(request: Request) {
 
   if (task === "translate") {
     const source = phrases.hi;
-    const ids = Object.keys(source).filter((id) => id !== "name");
+    const ids = Object.keys(source).filter((id) => id !== "name" && (!only || only.includes(id)));
     const translated = await askJson<Record<string, string>>(
       `Translate the spoken lines of a children's reading app from Hindi to ${lang.english}, in its own script.
 Use warm, everyday spoken ${lang.english} that a grandparent who never went to school understands. Address the grandparent respectfully.
@@ -28,7 +28,7 @@ Keys starting with "label" are button labels: one to three words. Keep colours, 
       { type: "object", additionalProperties: false, required: ids, properties: Object.fromEntries(ids.map((id) => [id, { type: "string" }])) },
       { seconds: 110, maxTokens: 12000 },
     );
-    return Response.json({ name: lang.name, ...translated });
+    return Response.json(only ? translated : { name: lang.name, ...translated });
   }
 
   const sample = sampleFor(lang.code);

@@ -34,6 +34,8 @@ p { margin: 0; }
 .screen > header:empty, .screen > footer:empty { min-height: 0; }
 .screen > section { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4rem; text-align: center; min-width: 0; }
 .screen > footer { display: flex; align-items: flex-end; justify-content: center; gap: 1.6rem; min-height: 8.5rem; }
+/* The main buttons stay in reach when the page above them is long. */
+.screen > footer:not(:empty) { position: sticky; bottom: 0; z-index: 1; margin: 0 -1.1rem calc(-1 * max(1.2rem, env(safe-area-inset-bottom))); padding: 1rem 1.1rem max(1.2rem, env(safe-area-inset-bottom)); background: linear-gradient(#fbf1dc00, var(--paper) 1.2rem); }
 /* Three buttons must still fit on a narrow phone. */
 .screen > footer:has(> :nth-child(3)) { gap: clamp(.4rem, 2.5vw, 1.2rem); }
 .screen > footer:has(> :nth-child(3)) .label { max-width: 6.6rem; font-size: 1rem; }
@@ -123,6 +125,17 @@ textarea.page { border: 3px dashed var(--line); font-family: inherit; color: inh
 .pill { background: var(--yellow); padding: .5rem 1.3rem; border-radius: 2rem; font-size: 1.2rem; font-weight: 600; }
 
 .pill.quiet { background: var(--card); box-shadow: 0 0 0 2px var(--line); }
+
+.extras { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; }
+.extras .pill { position: relative; display: flex; align-items: center; gap: .5rem; font-size: 1.05rem; padding: .55rem 1.1rem; }
+.extras svg { width: 1.5rem; height: 1.5rem; }
+.unsaved::after { content: ""; position: absolute; top: -.2rem; right: .3rem; width: .85rem; height: .85rem; border-radius: 50%; background: var(--red); }
+
+/* Quick check */
+.choices .result { display: flex; align-items: center; gap: .8rem; text-align: left; font-size: 1.3rem; padding: .8rem 1rem; }
+.mark { flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center; background: var(--yellow); }
+.mark svg { width: 60%; height: 60%; }
+.well .mark { background: var(--green); color: #fff; }
 
 /* Bhulakkad */
 .elephant .head { transform-origin: 110px 120px; animation: sway 4s ease-in-out infinite; }
