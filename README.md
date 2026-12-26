@@ -1,4 +1,4 @@
-# EasyRead
+# Jumbo Reads
 
 A parent or grandparent who cannot read tells a childhood memory aloud. It becomes a book their child learns to read from, the same adult checks the reading by ear, and a forgetful elephant brings the child back to the book the next day.
 

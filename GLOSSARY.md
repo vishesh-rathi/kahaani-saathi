@@ -1,4 +1,4 @@
-# EasyRead
+# Jumbo Reads
 
 A family member's spoken memory becomes a book that a child learns to read from, with that same adult checking the reading by ear.
 
