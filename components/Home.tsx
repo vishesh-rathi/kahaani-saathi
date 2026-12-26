@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { loadAudio } from "@/lib/store";
 import type { LangCode } from "@/lib/languages";
 import { phrase, phraseAudio } from "@/lib/phrases";
 import { play, stop, unlock } from "@/lib/player";
@@ -16,12 +17,13 @@ export function Home(props: {
   daily: "none" | "due" | "done";
   onDaily: () => void;
   onNew: () => void;
+  onPhoto: () => void;
   onOpen: (b: Book) => void;
   onVisit: (b: Book) => void;
   onDelete: (b: Book) => void;
   onLanguage: () => void;
 }) {
-  const { lang, books, sample, daily, onDaily, onNew, onOpen, onVisit, onDelete, onLanguage } = props;
+  const { lang, books, sample, daily, onDaily, onNew, onPhoto, onOpen, onVisit, onDelete, onLanguage } = props;
   const finished = [...books, sample].filter((b) => b.finishedOn);
   // Today's reading ends with Bhulakkad, so he only calls out once it is done.
   const awake = daily === "due" ? undefined : finished.find(isAwake);
@@ -51,7 +53,8 @@ export function Home(props: {
       }
       foot={
         <>
-          <RoundButton icon="mic" tone="red" size={daily === "due" ? undefined : "big"} label={phrase(lang, "labelNew")} onClick={tap(onNew)} />
+          <RoundButton icon="mic" tone="red" label={phrase(lang, "labelNew")} onClick={tap(onNew)} />
+          <RoundButton icon="camera" tone="blue" size={daily === "due" ? undefined : "big"} label={phrase(lang, "labelPhoto")} onClick={tap(onPhoto)} />
           {daily !== "none" && (
             <RoundButton
               icon={daily === "due" ? "book" : "yes"}
@@ -83,6 +86,7 @@ export function Home(props: {
         {[...books].sort((a, b) => b.createdAt - a.createdAt).map((b, i) => (
           <div key={b.id} className="spine">
             <button className={`book c${i % 4}`} lang={b.lang} onClick={tap(() => onOpen(b))}>
+              {b.photo && <Cover id={b.id} />}
               <span>{b.pages[0].text}</span>
             </button>
             <button
@@ -101,4 +105,24 @@ export function Home(props: {
       </div>
     </Screen>
   );
+}
+
+/** The photo a book was made from, so it can be found without reading. */
+function Cover({ id }: { id: string }) {
+  const [url, setUrl] = useState<string>();
+  useEffect(() => {
+    let made: string | undefined;
+    let current = true;
+    loadAudio(`${id}/cover`)
+      .then((photo) => {
+        if (photo && current) setUrl((made = URL.createObjectURL(photo)));
+      })
+      .catch(() => {});
+    return () => {
+      current = false;
+      if (made) URL.revokeObjectURL(made);
+    };
+  }, [id]);
+  // eslint-disable-next-line @next/next/no-img-element
+  return url ? <img className="cover" src={url} alt="" /> : null;
 }

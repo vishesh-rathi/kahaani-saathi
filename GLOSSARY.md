@@ -17,12 +17,16 @@ A true memory from the Storyteller's own childhood, told aloud.
 _Avoid_: Tale, folktale, content
 
 **Book**:
-The approved pages of one Story, in order.
+The Pages made from one Story or one Photographed Page, in order.
 _Avoid_: Story (for the finished pages), document
 
 **Page**:
-One short sentence of a Book, about 8 words and never more than 10, taken from the Storyteller's own words.
+One short sentence of a Book, about 8 words and never more than 10, taken from the Storyteller's own words or a Photographed Page.
 _Avoid_: Line, slide, card
+
+**Photographed Page**:
+A printed page, usually from a schoolbook, that an adult photographs so its text can be practised.
+_Avoid_: Scan, document, upload
 
 **Starter**:
 One of four spoken openings, such as "a time you got into trouble", that the Storyteller picks to begin a Story.

@@ -5,7 +5,7 @@ import { makeNewLines, prepare } from "@/lib/client";
 import { findLanguage, type LangCode } from "@/lib/languages";
 import { phrase, phraseAudio } from "@/lib/phrases";
 import { play, stop } from "@/lib/player";
-import { pickDaily, readingItems, reschedule, type Attempt, type ReadingItem } from "@/lib/practice";
+import { firstUnread, pickDaily, readingItems, reschedule, type Attempt, type ReadingItem } from "@/lib/practice";
 import { SAMPLE } from "@/lib/sample";
 import { deleteBook, listBooks, saveBook } from "@/lib/store";
 import type { Book } from "@/lib/types";
@@ -13,13 +13,14 @@ import { isAwake, today } from "@/lib/visit";
 import { Approve } from "./Approve";
 import { Home } from "./Home";
 import { Languages } from "./Languages";
+import { Photo } from "./Photo";
 import { Read } from "./Read";
 import { Starters, Tell } from "./Tell";
 import { Bhulakkad, RoundButton, Screen, type StarterName } from "./ui";
 import { Visit } from "./Visit";
 
 type View =
-  | { at: "loading" | "languages" | "home" | "starters" }
+  | { at: "loading" | "languages" | "home" | "starters" | "photo" }
   | { at: "tell"; starter: StarterName }
   | { at: "daily"; items: ReadingItem[] }
   | { at: "dailyDone" }
@@ -96,6 +97,17 @@ export default function App() {
       />
     );
   if (view.at === "starters") return <Starters lang={lang} onHome={home} onPick={(starter) => setView({ at: "tell", starter })} />;
+  if (view.at === "photo")
+    return (
+      <Photo
+        lang={lang}
+        onHome={home}
+        onBook={(book) => {
+          keep(book);
+          setView({ at: "read", id: book.id });
+        }}
+      />
+    );
   if (view.at === "tell")
     return (
       <Tell
@@ -132,12 +144,13 @@ export default function App() {
         key={book.id}
         lang={book.lang}
         items={readingItems(book)}
+        start={firstUnread(book)}
         intro="readIntro"
         onHome={home}
         onAttempt={record}
         onFinished={() => {
           change(book.id, (b) => ({ finishedOn: b.finishedOn ?? today() }));
-          prepare(book, book.pages, "bhulakkad");
+          prepare(book, book.pages.slice(0, 10), "bhulakkad");
           setView({ at: "finished", id: book.id });
         }}
       />
@@ -156,7 +169,8 @@ export default function App() {
       />
     );
 
-  const speakable = [...own, sample].filter((b) => b.lang === lang);
+  // Families may read schoolbooks in more than one language; the sample is only for Hindi.
+  const speakable = lang === sample.lang ? [...own, sample] : own;
   if (view.at === "daily")
     return (
       <Read
@@ -184,8 +198,9 @@ export default function App() {
       books={own}
       sample={sample}
       onNew={() => setView({ at: "starters" })}
+      onPhoto={() => setView({ at: "photo" })}
       onOpen={(b) => {
-        if (b.approved && !b.sample && b.newLines.length === 0) addNewLines(b);
+        if (b.approved && !b.sample && !b.photo && b.newLines.length === 0) addNewLines(b);
         setView({ at: b.approved ? "read" : "approve", id: b.id });
       }}
       onVisit={(b) => setView({ at: "visit", id: b.id })}

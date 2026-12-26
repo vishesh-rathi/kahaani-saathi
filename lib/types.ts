@@ -35,4 +35,6 @@ export interface Book {
   /** Plans by page or new-line id. */
   practice?: Record<string, Practice>;
   sample?: boolean;
+  /** Made from a photo of a printed page, not from a story someone told. */
+  photo?: boolean;
 }

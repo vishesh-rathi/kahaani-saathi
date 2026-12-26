@@ -71,3 +71,8 @@ export function pickDaily(books: Book[], date: string): ReadingItem[] {
 }
 
 const rank = (plan: Practice, date: string) => (plan.due > date ? 2 : plan.step === 0 ? 0 : 1);
+
+/** Where to carry on in a book that was left halfway. */
+export function firstUnread(book: Book): number {
+  return book.finishedOn ? 0 : Math.max(0, readingItems(book).findIndex((item) => !book.practice?.[item.id]));
+}

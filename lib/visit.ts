@@ -34,3 +34,16 @@ export function pickForgotten(book: Book): string[] {
 export function choicesFor(book: Book, page: Page): Page[] {
   return shuffle([page, ...shuffle(book.pages.filter((p) => p.text !== page.text)).slice(0, 2)]);
 }
+
+const LONGEST_VISIT = 10;
+const LONG_BOOK_PART = 8;
+
+/** The part of a book Bhulakkad retells: all of a short one, or a stretch of a long one that has a hard page in it. */
+export function forVisit(book: Book): Book {
+  if (book.pages.length <= LONGEST_VISIT) return book;
+  const hard = book.pages.findIndex((p) => isHard(book, p.id));
+  const latest = book.pages.length - LONG_BOOK_PART;
+  const from = hard >= 0 ? hard - 3 : Math.floor(Math.random() * (latest + 1));
+  const start = Math.max(0, Math.min(from, latest));
+  return { ...book, pages: book.pages.slice(start, start + LONG_BOOK_PART) };
+}

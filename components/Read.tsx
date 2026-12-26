@@ -19,12 +19,14 @@ export function Read(props: {
   lang: LangCode;
   items: ReadingItem[];
   intro: PhraseId;
+  /** Where to begin, for a book left halfway. */
+  start?: number;
   onHome: () => void;
   onAttempt: (item: ReadingItem, attempt: Attempt) => void;
   onFinished: () => void;
 }) {
-  const { lang, items, intro, onHome, onAttempt, onFinished } = props;
-  const [at, setAt] = useState(0);
+  const { lang, items, intro, start = 0, onHome, onAttempt, onFinished } = props;
+  const [at, setAt] = useState(start);
   const [heard, setHeard] = useState(false);
   const [notice, setNotice] = useState<PhraseId | undefined>(intro);
   const [original, setOriginal] = useState<Blob>();
@@ -53,7 +55,7 @@ export function Read(props: {
 
   useEffect(() => {
     alive.current = true;
-    say(intro).then((finished) => finished && alive.current && explain(items[0]));
+    say(intro).then((finished) => finished && alive.current && explain(item));
     return () => {
       alive.current = false;
       stop();
@@ -62,9 +64,11 @@ export function Read(props: {
   }, []);
 
   useEffect(() => {
-    for (const b of new Set(items.map((i) => i.book))) prepare(b, items.filter((i) => i.book === b && i.kind !== "word"));
+    // Only the next few, so a long page does not ask for everything at once.
+    const soon = items.slice(at, at + 4).filter((i) => i.kind !== "word");
+    for (const b of new Set(soon.map((i) => i.book))) prepare(b, soon.filter((i) => i.book === b));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items.length]);
+  }, [at, items.length]);
 
   useEffect(() => {
     let current = true;

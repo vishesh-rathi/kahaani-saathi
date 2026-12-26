@@ -109,3 +109,52 @@ export function punctuate(text: string, lang: string): string {
 export function bookWords(book: { pages: { text: string }[]; newLines: string[] }): string[] {
   return [...new Set([...book.pages.map((p) => p.text), ...book.newLines].flatMap(words))];
 }
+
+/** Cuts printed text into short pages, keeping every word and mark as it is on paper. */
+export function splitPrinted(blocks: string[]): string[] {
+  return blocks.flatMap((block) => {
+    const lines = block.split("\n").map((line) => line.trim()).filter(Boolean);
+    // Poems often have no full stops, so each line stands on its own.
+    const isVerse = lines.length > 1 && !/[।॥.?!]/.test(block);
+    const texts = isVerse ? lines : [lines.reduce((all, line) => (/\p{L}[\p{M}]*-$/u.test(all) ? all + line : `${all} ${line}`), "").trim()];
+    return texts.flatMap(printedSentences).flatMap(halve);
+  });
+}
+
+function printedSentences(text: string): string[] {
+  const parts = text.match(/[^।॥.?!]+[।॥.?!]*["'”’)\]]*|[।॥.?!]+/gu) ?? [];
+  const sentences: string[] = [];
+  let lead = ""; // "1." or a stray mark belongs to the sentence after it.
+  for (const part of parts) {
+    if (/\p{L}/u.test(part)) {
+      sentences.push((lead + part).trim());
+      lead = "";
+    } else lead += part;
+  }
+  if (lead.trim() && sentences.length) sentences[sentences.length - 1] += lead.trimEnd();
+  return sentences;
+}
+
+/** Cuts a long sentence near its middle, at a comma if there is one close by. */
+function halve(sentence: string): string[] {
+  const all = sentence.split(/\s+/);
+  if (all.length <= LONGEST_PAGE) return [sentence];
+  const middle = all.length / 2;
+  const cost = (i: number) => Math.abs(i - middle) - (/[,;:–-]$/.test(all[i - 1]) ? all.length / 4 : 0);
+  let cut = Math.floor(middle);
+  for (let i = 3; i <= all.length - 3; i++) if (cost(i) < cost(cut)) cut = i;
+  return [all.slice(0, cut).join(" "), all.slice(cut).join(" ")].flatMap(halve);
+}
+
+/** The lines of text inside an HTML table, in reading order. */
+export function tableLines(html: string): string[] {
+  const marks: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", nbsp: " " };
+  return html
+    .replace(/\s+/g, " ")
+    .replace(/<br\s*\/?>|<\/t[dhr]>/gi, "\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&(#39|amp|lt|gt|quot|nbsp);/g, (_, name: string) => marks[name])
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+}

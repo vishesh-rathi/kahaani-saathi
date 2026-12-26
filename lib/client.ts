@@ -29,6 +29,13 @@ export async function hearLanguage(audio: Blob): Promise<LangCode | null> {
   return findLanguage(lang)?.code ?? null;
 }
 
+export async function readPhoto(photo: Blob, lang: LangCode): Promise<{ lang: LangCode; pages: string[] }> {
+  const form = new FormData();
+  form.set("photo", photo, "page.jpg");
+  form.set("lang", lang);
+  return (await post("/api/photo", form, 60, false)).json();
+}
+
 export async function followUp(lang: LangCode, job: string, answers: string[]): Promise<string | null> {
   try {
     return (await (await post("/api/follow-up", JSON.stringify({ lang, job, answers }), 9)).json()).question;

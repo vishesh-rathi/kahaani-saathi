@@ -5,11 +5,12 @@ import { bookAudio, prepare } from "@/lib/client";
 import { phrase, phraseAudio, type PhraseId } from "@/lib/phrases";
 import { play, stop } from "@/lib/player";
 import type { Book } from "@/lib/types";
-import { choicesFor, pickForgotten } from "@/lib/visit";
+import { choicesFor, forVisit, pickForgotten } from "@/lib/visit";
 import { Bhulakkad, Dots, RoundButton, Screen, type ElephantMood } from "./ui";
 
 /** Bhulakkad retells the book, and needs help with two pages he has forgotten. */
-export function Visit({ book, onHome, onDone }: { book: Book; onHome: () => void; onDone: (forgotten: string[]) => void }) {
+export function Visit({ book: whole, onHome, onDone }: { book: Book; onHome: () => void; onDone: (forgotten: string[]) => void }) {
+  const [book] = useState(() => forVisit(whole));
   const lang = book.lang;
   const [forgotten] = useState(() => pickForgotten(book));
   const [at, setAt] = useState(-1); // -1 is his greeting; past the last page is his goodbye.

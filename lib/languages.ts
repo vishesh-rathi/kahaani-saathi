@@ -52,3 +52,23 @@ export function matchLanguage(latinTranscript: string, detected?: string | null)
   if (named.length === 1) return named[0];
   return heard.trim() ? LANGUAGES.find((l) => l.api === detected) : undefined;
 }
+
+const SCRIPTS: [RegExp, LangCode[]][] = [
+  [/\p{Script=Devanagari}/gu, ["hi", "mr"]],
+  [/\p{Script=Bengali}/gu, ["bn"]],
+  [/\p{Script=Telugu}/gu, ["te"]],
+  [/\p{Script=Tamil}/gu, ["ta"]],
+  [/\p{Script=Gujarati}/gu, ["gu"]],
+  [/\p{Script=Kannada}/gu, ["kn"]],
+  [/\p{Script=Oriya}/gu, ["or"]],
+  [/\p{Script=Malayalam}/gu, ["ml"]],
+  [/\p{Script=Gurmukhi}/gu, ["pa"]],
+];
+
+/** The language of printed text, from its script. Undefined when it is mostly in one we cannot read out. */
+export function languageOfText(text: string, chosen: Language): Language | undefined {
+  const [count, codes] = SCRIPTS.map(([script, codes]) => [text.match(script)?.length ?? 0, codes] as const).sort((a, b) => b[0] - a[0])[0];
+  if (count === 0 || count < (text.match(/[a-z]/gi)?.length ?? 0)) return undefined;
+  // Hindi and Marathi share a script, so the language already chosen decides.
+  return codes.includes(chosen.code) ? chosen : findLanguage(codes[0]);
+}

@@ -67,3 +67,8 @@ export function needAudio(value: unknown): Blob {
   if (!(value instanceof Blob) || value.size === 0 || value.size > 4_000_000) throw new BadRequest("bad_audio");
   return value;
 }
+
+export function needImage(value: unknown): Blob {
+  if (!(value instanceof Blob) || value.type !== "image/jpeg" || value.size === 0 || value.size > 4_000_000) throw new BadRequest("bad_image");
+  return value;
+}

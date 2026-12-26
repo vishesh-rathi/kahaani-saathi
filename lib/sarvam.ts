@@ -82,6 +82,30 @@ export async function hearAnyLanguage(recording: Blob) {
   return { latin: response.transcript.trim(), detected: response.language_code };
 }
 
+/** Reads a photo of a printed page. Returns its blocks in reading order. */
+export async function readPhoto(photo: Blob, lang: Language): Promise<{ text: string; tag: string }[]> {
+  const { docAi } = client();
+  const file = new File([photo], "page.jpg", { type: "image/jpeg" });
+  const quick = { timeoutInSeconds: 10, maxRetries: 1 };
+  const { job_id } = await docAi.parse(
+    { file: [file], language: lang.api, output_format: "json", content_type: "printed", auto_orient: true },
+    { timeoutInSeconds: 15, maxRetries: 0 },
+  );
+  const giveUp = Date.now() + 35_000;
+  for (let status = ""; status !== "completed"; ) {
+    if (Date.now() > giveUp) throw new Error("reading the photo took too long");
+    await new Promise((r) => setTimeout(r, 1000));
+    ({ status } = await docAi.getStatus(job_id, {}, quick));
+    if (/failed|rejected|partial/.test(status)) throw new Error(`reading the photo ended as ${status}`);
+  }
+  const results = (await docAi.getResults(job_id, {}, quick)) as SarvamAI.DocAiParseResults;
+  return (results.documents ?? [])
+    .flatMap((d) => d.pages ?? [])
+    .flatMap((p) => [...(p.blocks ?? [])].sort((a, b) => (a.reading_order ?? 0) - (b.reading_order ?? 0)))
+    .map((b) => ({ text: b.text ?? "", tag: b.layout_tag ?? "" }))
+    .filter((b) => b.text.trim());
+}
+
 /** Quick reply for the live conversation. */
 export async function ask(
   system: string,

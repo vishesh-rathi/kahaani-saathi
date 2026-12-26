@@ -4,6 +4,13 @@ A parent or grandparent who cannot read tells a childhood memory aloud. It becom
 
 A working MVP for a Sarvam AI hackathon, track "Read More Books".
 
+## Two ways to get something to read
+
+- **Photograph a schoolbook page.** The app reads the page, leaves out exercises and word meanings, and cuts the rest into short pages to practise. The photo becomes the book's cover, so it can be found without reading.
+- **Tell a story.** A family memory becomes a book, as described below.
+
+Both are practised the same way.
+
 ## How it works
 
 0. **Choose a language.** The storyteller taps once and says its name. The app asks them to confirm in that language.
@@ -23,13 +30,16 @@ Every screen speaks, so the adult never has to read. A ready-made sample story (
 | Product | Used for |
 |---|---|
 | Saaras v4 | Recognising the spoken language choice, and transcribing the storyteller word for word |
+| Document AI | Reading the photo of a schoolbook page |
 | Sarvam 105B | Follow-up questions, pages and new lines |
 | Bulbul | Every voice in the app, including Bhulakkad's |
-| Sarvam Prism | Scoring new lines, to throw out ones that make no sense |
+| Sarvam Prism | Finding the exercises on a schoolbook page, and throwing out new lines that make no sense |
 
 ## Keeping the story true
 
 The AI may only delete words and cut sentences. Code checks that every page uses the storyteller's words, in the order they said them, and has not dropped a "not". Pages that fail are retried once; if that fails too, the transcript is cut up without AI. See [`lib/words.ts`](lib/words.ts).
+
+For schoolbook pages, no language model writes or corrects anything. The text comes from Document AI, and Prism only decides which parts to leave out. Document AI can still misread a word, so keep the book itself at hand.
 
 ## Run it
 
@@ -52,11 +62,13 @@ Hindi, plus Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Odia, Malayalam 
 ## Privacy
 
 - The storyteller's recordings, including the spoken language choice, and text made from them are sent to Sarvam. That includes any names they say.
+- Photos of schoolbook pages are sent to Sarvam. They are made smaller first, which also removes details such as where they were taken. Only a small copy is kept, on the device, as the cover.
 - The child is never recorded. The microphone is off while they read: see [the decision](docs/adr/0001-the-app-never-listens-to-the-child.md).
 - Books and recordings are kept in the browser on that device. There is no account or database, and deleting a book deletes its recordings from the device.
 
 ## Known limits
 
+- Photo reading has been tried on made-up pages, not yet on a real schoolbook. It keeps the first 30 short pages of a photo, and cannot read English pages.
 - The app does not measure reading. The adult is the judge.
 - Clearing browser data deletes the books, and they do not move between devices.
 - The usage limit is counted separately by each server instance, so it slows abuse but does not cap spending.
