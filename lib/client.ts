@@ -52,15 +52,15 @@ export async function makeNewLines(lang: LangCode, pages: string[]): Promise<str
   return (await (await post("/api/new-lines", JSON.stringify({ lang, pages }), 58)).json()).lines;
 }
 
-export async function speech(lang: LangCode, text: string, who: "narrator" | "bhulakkad" = "narrator"): Promise<Blob> {
+export async function speech(lang: LangCode, text: string, who: "narrator" | "jumbo" = "narrator"): Promise<Blob> {
   return (await post("/api/speak", JSON.stringify({ lang, text, who }), 58)).blob();
 }
 
 const loading = new Map<string, Promise<string | Blob>>();
 
 /** Audio for a page or new line. It is made once, then kept with the book. */
-export function bookAudio(book: Book, id: string, text: string, who: "narrator" | "bhulakkad" = "narrator") {
-  const name = who === "bhulakkad" ? `b-${id}` : id;
+export function bookAudio(book: Book, id: string, text: string, who: "narrator" | "jumbo" = "narrator") {
+  const name = who === "jumbo" ? `b-${id}` : id;
   if (book.sample) return Promise.resolve(`/audio/${book.id}/${name}.mp3`);
   // Changing this number has every book spoken again, after a change of voice.
   const key = `${book.id}/v2-${name}`;
@@ -87,7 +87,7 @@ export function wordAudio(book: Book, word: string) {
 }
 
 /** Fetches a book's audio ahead of time, a few clips at once. Failures are retried when the clip is needed. */
-export async function prepare(book: Book, items: { id: string; text: string }[], who: "narrator" | "bhulakkad" = "narrator") {
+export async function prepare(book: Book, items: { id: string; text: string }[], who: "narrator" | "jumbo" = "narrator") {
   const queue = [...items];
   await Promise.all(
     Array.from({ length: 3 }, async () => {

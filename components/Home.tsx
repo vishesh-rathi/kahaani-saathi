@@ -3,12 +3,12 @@
 import { useEffect, useState } from "react";
 import { loadAudio } from "@/lib/store";
 import type { LangCode } from "@/lib/languages";
-import { appName } from "@/lib/name";
+import { APP_NAME } from "@/lib/name";
 import { phrase, phraseAudio } from "@/lib/phrases";
 import { play, stop, unlock } from "@/lib/player";
 import type { Book } from "@/lib/types";
 import { isAwake } from "@/lib/visit";
-import { Bhulakkad, Icon, RoundButton, Screen } from "./ui";
+import { Jumbo, Icon, RoundButton, Screen } from "./ui";
 
 export function Home(props: {
   lang: LangCode;
@@ -31,7 +31,7 @@ export function Home(props: {
 }) {
   const { lang, books, sample, daily, onDaily, onNew, onPhoto, onOpen, onVisit, onDelete, onLanguage, onCheck, onSafe, unsaved } = props;
   const finished = [...books, sample].filter((b) => b.finishedOn);
-  // Today's reading ends with Bhulakkad, so he only calls out once it is done.
+  // Today's reading ends with Jumbo, so he only calls out once it is done.
   const awake = daily === "due" ? undefined : finished.find(isAwake);
   const welcome = daily === "due" ? "dailyHome" : "home";
   const sleeping = [...finished].sort((a, b) => (b.lastVisitOn ?? b.finishedOn!).localeCompare(a.lastVisitOn ?? a.finishedOn!))[0];
@@ -53,7 +53,7 @@ export function Home(props: {
       top={
         <>
           <RoundButton icon="globe" size="small" hideLabel label={phrase(lang, "labelLanguage")} onClick={tap(onLanguage)} />
-          <h1>{appName(lang)}</h1>
+          <h1>{APP_NAME}</h1>
           <RoundButton icon="speaker" size="small" hideLabel label={phrase(lang, "labelHear")} onClick={() => { unlock(); play(phraseAudio(lang, welcome)); }} />
         </>
       }
@@ -77,16 +77,16 @@ export function Home(props: {
     >
       {awake ? (
         <button className="wake calling" onClick={tap(() => onVisit(awake))}>
-          <Bhulakkad mood="confused" />
+          <Jumbo mood="confused" />
           <span className="question">{phrase(lang, "bForgot")}</span>
         </button>
       ) : sleeping ? (
         <button className="wake" onClick={tap(() => onVisit(sleeping))}>
-          <Bhulakkad mood="asleep" size={140} />
+          <Jumbo mood="asleep" size={140} />
           <span className={daily === "due" ? "pill quiet" : "pill"}>{phrase(lang, "labelWake")}</span>
         </button>
       ) : (
-        <Bhulakkad mood="awake" size={170} />
+        <Jumbo mood="awake" size={170} />
       )}
       <div className="extras">
         {onCheck && <button className="pill quiet" onClick={tap(onCheck)}><Icon name="star" />{phrase(lang, "labelCheck")}</button>}

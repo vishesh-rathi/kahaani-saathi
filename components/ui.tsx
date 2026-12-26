@@ -76,11 +76,11 @@ export function Dots({ count, at }: { count: number; at: number }) {
 
 export type ElephantMood = "awake" | "asleep" | "confused" | "happy";
 
-/** Bhulakkad, the elephant who forgets. */
-export function Bhulakkad({ mood, size = 220 }: { mood: ElephantMood; size?: number }) {
+/** Jumbo, the elephant who forgets. */
+export function Jumbo({ mood, size = 220 }: { mood: ElephantMood; size?: number }) {
   const shut = mood === "asleep" || mood === "happy";
   return (
-    <svg className={`elephant ${mood}`} viewBox="0 0 220 210" width={size} height={(size * 210) / 220} role="img" aria-label="Bhulakkad">
+    <svg className={`elephant ${mood}`} viewBox="0 0 220 210" width={size} height={(size * 210) / 220} role="img" aria-label="Jumbo">
       <ellipse cx="110" cy="200" rx="72" ry="7" fill="#3b2a1a" opacity=".12" />
       <g className="body">
         <rect x="66" y="160" width="26" height="38" rx="12" fill="#7187a8" />

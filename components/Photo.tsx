@@ -8,7 +8,7 @@ import { play, stop } from "@/lib/player";
 import { shrink } from "@/lib/photo";
 import { saveAudio } from "@/lib/store";
 import type { Book } from "@/lib/types";
-import { Bhulakkad, RoundButton, Screen } from "./ui";
+import { Jumbo, RoundButton, Screen } from "./ui";
 
 /** Turns a photo of a schoolbook page into a book the child can practise. */
 export function Photo({ lang, onHome, onBook }: { lang: LangCode; onHome: () => void; onBook: (b: Book) => void }) {
@@ -87,7 +87,7 @@ export function Photo({ lang, onHome, onBook }: { lang: LangCode; onHome: () => 
         )
       }
     >
-      <Bhulakkad mood={says === "photoUnclear" ? "confused" : "awake"} />
+      <Jumbo mood={says === "photoUnclear" ? "confused" : "awake"} />
       <p className="question" role="status">{phrase(lang, says)}</p>
       <input
         ref={input}

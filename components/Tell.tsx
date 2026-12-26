@@ -8,7 +8,7 @@ import { play, stop } from "@/lib/player";
 import { MAX_SECONDS, record, type Recording } from "@/lib/recorder";
 import { saveAudio, saveBook } from "@/lib/store";
 import type { Book } from "@/lib/types";
-import { Bhulakkad, Dots, Icon, Picture, RoundButton, Screen, type StarterName } from "./ui";
+import { Jumbo, Dots, Icon, Picture, RoundButton, Screen, type StarterName } from "./ui";
 
 const STARTERS: StarterName[] = ["Trouble", "Friend", "Journey", "Festival"];
 
@@ -226,7 +226,7 @@ export function Tell({ lang, starter, onHome, onBook }: { lang: LangCode; starte
         )
       }
     >
-      {phase === "making" ? <Bhulakkad mood="happy" /> : <div className="picture"><Picture name={starter} /></div>}
+      {phase === "making" ? <Jumbo mood="happy" /> : <div className="picture"><Picture name={starter} /></div>}
       <p className="question" aria-live="polite">{line}</p>
     </Screen>
   );

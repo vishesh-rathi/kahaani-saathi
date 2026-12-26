@@ -1,15 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import { Baloo_2 } from "next/font/google";
 import type { ReactNode } from "react";
-import { appName } from "@/lib/name";
+import { APP_NAME } from "@/lib/name";
 import "./globals.css";
 
 const baloo = Baloo_2({ subsets: ["devanagari", "latin"], variable: "--baloo", display: "swap" });
 
 export const metadata: Metadata = {
-  title: appName("en"),
+  title: APP_NAME,
   description: "Help your child read, even if you cannot read yourself.",
-  appleWebApp: { capable: true, title: appName("en"), statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "default" },
   icons: { icon: "/icons/192.png", apple: "/icons/180.png" },
 };
 

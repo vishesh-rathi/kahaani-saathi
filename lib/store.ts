@@ -5,6 +5,7 @@ let opening: Promise<IDBDatabase> | undefined;
 
 function open(): Promise<IDBDatabase> {
   return (opening ??= new Promise((resolve, reject) => {
+    // The app's first name. Changing it would leave every family's books behind.
     const request = indexedDB.open("kahaani-saathi", 1);
     request.onupgradeneeded = () => {
       request.result.createObjectStore("books", { keyPath: "id" });

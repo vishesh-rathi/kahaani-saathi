@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
-import { appName } from "@/lib/name";
+import { APP_NAME } from "@/lib/name";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: appName("en"),
-    short_name: appName("en"),
+    name: APP_NAME,
+    short_name: APP_NAME,
     description: "Help your child read, even if you cannot read yourself.",
     id: "/",
     start_url: "/",

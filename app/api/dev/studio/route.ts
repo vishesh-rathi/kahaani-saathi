@@ -1,7 +1,7 @@
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { findLanguage } from "@/lib/languages";
-import { DELIVERY, isBhulakkads, SPOKEN } from "@/lib/phrases";
+import { DELIVERY, isJumbos, SPOKEN } from "@/lib/phrases";
 import { sampleFor } from "@/lib/sample";
 import { bookWords } from "@/lib/words";
 import { askJson, describe, speak, type Mood, type Speaker } from "@/lib/sarvam";
@@ -38,12 +38,12 @@ Keys starting with "label" are button labels: one to three words. Keep colours, 
           ...sample.pages.map((p) => ({ file: `${sample.id}/${p.id}.mp3`, text: p.text, who: "narrator" as const })),
           ...sample.newLines.map((text, i) => ({ file: `${sample.id}/n${i}.mp3`, text, who: "narrator" as const })),
           ...bookWords(sample).map((text, i) => ({ file: `${sample.id}/w${i}.mp3`, text, who: "narrator" as const })),
-          ...sample.pages.map((p) => ({ file: `${sample.id}/b-${p.id}.mp3`, text: p.text, who: "bhulakkad" as const, mood: "happy" as const })),
+          ...sample.pages.map((p) => ({ file: `${sample.id}/b-${p.id}.mp3`, text: p.text, who: "jumbo" as const, mood: "happy" as const })),
         ]
       : SPOKEN.filter((id) => phrases[code]?.[id]).map((id) => ({
           file: `${code}/${id}.mp3`,
           text: phrases[code][id],
-          who: isBhulakkads(id) ? ("bhulakkad" as const) : ("narrator" as const),
+          who: isJumbos(id) ? ("jumbo" as const) : ("narrator" as const),
           ...DELIVERY[id],
         }));
 

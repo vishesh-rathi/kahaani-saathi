@@ -1,6 +1,6 @@
 import "server-only";
 import { SarvamAIClient, type SarvamAI } from "sarvamai";
-import { BHULAKKAD_VOICE, type Language } from "./languages";
+import { JUMBO_VOICE, type Language } from "./languages";
 
 let shared: SarvamAIClient | undefined;
 
@@ -10,7 +10,7 @@ function client(): SarvamAIClient {
   return (shared ??= new SarvamAIClient({ apiSubscriptionKey }));
 }
 
-export type Speaker = "narrator" | "bhulakkad";
+export type Speaker = "narrator" | "jumbo";
 export type Mood = "happy" | "confused" | "sad";
 
 const FLASH = "bulbul:v4-flash";
@@ -44,7 +44,7 @@ export async function speak(
 ): Promise<{ audio: Buffer; expressive: boolean }> {
   // Brackets are how the expressive model marks emotions, so none may come from a story.
   const plain = text.replace(/[<>[\]]/g, " ").trim();
-  const voice = who === "narrator" ? lang.narrator : BHULAKKAD_VOICE;
+  const voice = who === "narrator" ? lang.narrator : JUMBO_VOICE;
   const expressive = process.env.EXPRESSIVE_TTS_MODEL;
   if (expressive) {
     try {

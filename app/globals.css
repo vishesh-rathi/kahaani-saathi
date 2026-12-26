@@ -137,7 +137,7 @@ textarea.page { border: 3px dashed var(--line); font-family: inherit; color: inh
 .mark svg { width: 60%; height: 60%; }
 .well .mark { background: var(--green); color: #fff; }
 
-/* Bhulakkad */
+/* Jumbo */
 .elephant .head { transform-origin: 110px 120px; animation: sway 4s ease-in-out infinite; }
 .elephant.confused .head { animation: tilt 2.2s ease-in-out infinite; }
 .elephant.happy { animation: hop .7s ease-in-out 3; }

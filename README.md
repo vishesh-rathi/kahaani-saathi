@@ -1,4 +1,4 @@
-# Kahaani Saathi
+# EasyRead
 
 A parent or grandparent who cannot read tells a childhood memory aloud. It becomes a book their child learns to read from, the same adult checks the reading by ear, and a forgetful elephant brings the child back to the book the next day.
 
@@ -19,7 +19,7 @@ Both are practised the same way.
 3. **Read.** The child reads a page aloud, then taps to hear it. The adult listens to both and decides: next, or read again.
 4. **New lines.** A few new sentences made from the book's own words, so the child cannot just recite from memory.
 5. **Today's reading.** One button, about six pages a day. A page comes back the next day if the child stumbled, and after 3, 7 and then 14 days if they read it well. Any word can be tapped to hear it, and words that needed help are practised on their own first.
-6. **Bhulakkad.** The next day, a small elephant retells the story and forgets two pages. The child finds each page and reads it to him.
+6. **Jumbo.** The next day, Jumbo, a small and forgetful elephant, retells the story and forgets two pages. The child finds each page and reads it to him.
 7. **Quick check.** Whenever the adult wants, the child reads up to five lines without help. The adult hears each one and says "read well" or "try tomorrow". There are no marks: what was hard comes back the next day.
 
 The app learns what was hard only from the buttons people press (read again, or tapping a word), never by listening to the child. See [`lib/practice.ts`](lib/practice.ts).
@@ -33,7 +33,7 @@ Every screen speaks, so the adult never has to read. A ready-made sample story (
 | Saaras v4 | Recognising the spoken language choice, and transcribing the storyteller word for word |
 | Document AI | Reading the photo of a schoolbook page |
 | Sarvam 105B | Follow-up questions, pages and new lines |
-| Bulbul | Every voice in the app, including Bhulakkad's |
+| Bulbul | Every voice in the app, including Jumbo's |
 | Sarvam Prism | Finding the exercises on a schoolbook page, and throwing out new lines that make no sense or have mistakes |
 
 ## Keeping the story true
@@ -77,6 +77,6 @@ Hindi and English, plus Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Odia
 - The app does not measure reading. The adult is the judge.
 - Clearing browser data deletes the books, unless the family has saved a backup file. The app asks the browser to protect them and can be put on the home screen, which stops iPhones from clearing them after a week without a visit. On an iPhone, the home-screen app starts empty, so a backup has to be opened there.
 - Without a Redis store (see [Run it](#run-it)), each server copy counts usage alone, which slows abuse but does not cap spending.
-- There are no notifications: Bhulakkad is waiting when the app is opened.
+- There are no notifications: Jumbo is waiting when the app is opened.
 
 Project terms are in [GLOSSARY.md](GLOSSARY.md).

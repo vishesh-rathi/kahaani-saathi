@@ -7,7 +7,7 @@ import type { LangCode } from "@/lib/languages";
 import { phrase, phraseAudio, type PhraseId } from "@/lib/phrases";
 import { play, stop } from "@/lib/player";
 import { today } from "@/lib/visit";
-import { Bhulakkad, RoundButton, Screen } from "./ui";
+import { Jumbo, RoundButton, Screen } from "./ui";
 
 /** Keeps a family's books safe without an account: a file they send to themselves, and a place on the home screen. */
 export function Safe({ lang, hasBooks, onHome, onSaved, onRestored }: { lang: LangCode; hasBooks: boolean; onHome: () => void; onSaved: () => void; onRestored: () => void }) {
@@ -100,7 +100,7 @@ export function Safe({ lang, hasBooks, onHome, onSaved, onRestored }: { lang: La
         </>
       }
     >
-      <Bhulakkad mood={says === "safeSaved" || says === "safeRestored" ? "happy" : "awake"} size={150} />
+      <Jumbo mood={says === "safeSaved" || says === "safeRestored" ? "happy" : "awake"} size={150} />
       <p className="question" role="status">{phrase(lang, says)}</p>
     </Screen>
   );

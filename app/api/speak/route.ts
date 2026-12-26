@@ -8,8 +8,8 @@ export const POST = guarded(1, async (request) => {
   const { audio } = await speak(
     needText(body.text, 300),
     needLanguage(body.lang),
-    body.who === "bhulakkad" ? "bhulakkad" : "narrator",
-    { mood: body.who === "bhulakkad" ? "happy" : undefined },
+    body.who === "jumbo" ? "jumbo" : "narrator",
+    { mood: body.who === "jumbo" ? "happy" : undefined },
   );
   return new Response(new Uint8Array(audio), { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "no-store" } });
 });

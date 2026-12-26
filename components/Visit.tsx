@@ -7,9 +7,9 @@ import { phrase, phraseAudio, type PhraseId } from "@/lib/phrases";
 import { play, stop } from "@/lib/player";
 import type { Book } from "@/lib/types";
 import { choicesFor, forVisit, pickForgotten } from "@/lib/visit";
-import { Bhulakkad, Dots, RoundButton, Screen, type ElephantMood } from "./ui";
+import { Jumbo, Dots, RoundButton, Screen, type ElephantMood } from "./ui";
 
-/** Bhulakkad retells the book, and needs help with two pages he has forgotten. */
+/** Jumbo retells the book, and needs help with two pages he has forgotten. */
 export function Visit({ lang, book: whole, onHome, onDone }: { lang: LangCode; book: Book; onHome: () => void; onDone: (forgotten: string[]) => void }) {
   const [book] = useState(() => forVisit(whole));
   const [forgotten] = useState(() => pickForgotten(book));
@@ -31,14 +31,14 @@ export function Visit({ lang, book: whole, onHome, onDone }: { lang: LangCode; b
 
   async function tell() {
     setSays(undefined);
-    const audio = await bookAudio(book, page.id, page.text, "bhulakkad").catch(() => null);
+    const audio = await bookAudio(book, page.id, page.text, "jumbo").catch(() => null);
     if (!alive.current) return;
     if (!audio || !(await play(audio))) await pause(2500);
   }
 
   useEffect(() => {
     alive.current = true;
-    prepare(book, book.pages, "bhulakkad");
+    prepare(book, book.pages, "jumbo");
     return () => {
       alive.current = false;
       stop();
@@ -102,7 +102,7 @@ export function Visit({ lang, book: whole, onHome, onDone }: { lang: LangCode; b
       }
       foot={phase === "reading" && <RoundButton icon="yes" tone="green" size="big" label={phrase(lang, "labelYes")} onClick={confirmed} />}
     >
-      <Bhulakkad mood={mood} size={phase === "telling" ? 220 : 150} />
+      <Jumbo mood={mood} size={phase === "telling" ? 220 : 150} />
       {phase === "telling" ? (
         <p className={says ? "question" : "page"} lang={says ? lang : book.lang} aria-live="polite">{says ? phrase(lang, says) : page?.text}</p>
       ) : (

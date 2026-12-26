@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { hearLanguage } from "@/lib/client";
 import { findLanguage, LANGUAGES, type LangCode } from "@/lib/languages";
-import { appName } from "@/lib/name";
+import { APP_NAME } from "@/lib/name";
 import { phrase, phraseAudio } from "@/lib/phrases";
 import { play, stop, unlock } from "@/lib/player";
 import { record, type Recording } from "@/lib/recorder";
-import { Bhulakkad, Icon, RoundButton, Screen } from "./ui";
+import { Jumbo, Icon, RoundButton, Screen } from "./ui";
 
 type Step =
   | { at: "idle" | "asking" | "listening" | "thinking" }
@@ -108,7 +108,7 @@ export function Languages({ onPick }: { onPick: (lang: LangCode) => void }) {
           </>
         }
       >
-        <Bhulakkad mood="happy" size={170} />
+        <Jumbo mood="happy" size={170} />
         <p className="page" lang={lang}>{findLanguage(lang)?.name}</p>
         <p className="prompt" lang={lang}>{phrase(lang, "confirmLanguage")}</p>
       </Screen>
@@ -121,7 +121,7 @@ export function Languages({ onPick }: { onPick: (lang: LangCode) => void }) {
       top={
         <>
           <span className="gap" />
-          <h1>{appName()}</h1>
+          <h1>{APP_NAME}</h1>
           <RoundButton icon="speaker" size="small" hideLabel label="सब भाषाएँ सुनिए / Hear all languages" onClick={() => { unlock(); list(); }} />
         </>
       }

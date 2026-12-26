@@ -6,7 +6,7 @@ export function today(): string {
   return new Date().toLocaleDateString("en-CA");
 }
 
-/** Bhulakkad wakes the day after the book was finished, then once a day. */
+/** Jumbo wakes the day after the book was finished, then once a day. */
 export function isAwake(book: Book): boolean {
   if (!book.finishedOn) return false;
   return (book.lastVisitOn ?? book.finishedOn) < today();
@@ -38,7 +38,7 @@ export function choicesFor(book: Book, page: Page): Page[] {
 const LONGEST_VISIT = 10;
 const LONG_BOOK_PART = 8;
 
-/** The part of a book Bhulakkad retells: all of a short one, or a stretch of a long one that has a hard page in it. */
+/** The part of a book Jumbo retells: all of a short one, or a stretch of a long one that has a hard page in it. */
 export function forVisit(book: Book): Book {
   if (book.pages.length <= LONGEST_VISIT) return book;
   const hard = book.pages.findIndex((p) => isHard(book, p.id));

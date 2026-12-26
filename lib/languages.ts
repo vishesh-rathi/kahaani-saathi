@@ -26,8 +26,8 @@ export const LANGUAGES: Language[] = [
   { code: "pa", api: "pa-IN", english: "Punjabi", name: "ਪੰਜਾਬੀ", narrator: "harpreet_pa_narration", beta: true },
 ];
 
-/** Bhulakkad keeps one voice in every language. */
-export const BHULAKKAD_VOICE = "kunal_hi_kids";
+/** Jumbo keeps one voice in every language. */
+export const JUMBO_VOICE = "kunal_hi_kids";
 
 export function findLanguage(code: unknown): Language | undefined {
   return LANGUAGES.find((l) => l.code === code);

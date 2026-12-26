@@ -1,4 +1,4 @@
-# Kahaani Saathi
+# EasyRead
 
 A family member's spoken memory becomes a book that a child learns to read from, with that same adult checking the reading by ear.
 
@@ -36,12 +36,12 @@ _Avoid_: Prompt, topic, template
 A short spoken question about something the Storyteller just said, asked to draw out the rest of the Story.
 _Avoid_: Prompt, fixed question
 
-**Bhulakkad**:
+**Jumbo**:
 The small, forgetful elephant who retells a finished Book and asks the Reader for help with a forgotten Page. He forgets, but never states a wrong fact.
 _Avoid_: Narrator, bot, assistant, mascot
 
 **Forgotten Page**:
-A Page that Bhulakkad cannot remember during a Visit, which the Reader finds and reads to him.
+A Page that Jumbo cannot remember during a Visit, which the Reader finds and reads to him.
 _Avoid_: Quiz, question, missing line
 
 **Stumble**:
@@ -53,7 +53,7 @@ A word the Reader tapped to hear, shown on its own before its Page the next time
 _Avoid_: Vocabulary, flashcard
 
 **Today's Reading**:
-The day's short set of Pages, with those the Reader stumbled on first, followed by a Visit when Bhulakkad is awake.
+The day's short set of Pages, with those the Reader stumbled on first, followed by a Visit when Jumbo is awake.
 _Avoid_: Lesson, session, homework
 
 **Quick Check**:
@@ -65,5 +65,5 @@ One file holding a family's Books, recordings and progress, which they keep them
 _Avoid_: Account, sync, export
 
 **Visit**:
-One retelling of a Book by Bhulakkad, with two Forgotten Pages that differ from the previous Visit's.
+One retelling of a Book by Jumbo, with two Forgotten Pages that differ from the previous Visit's.
 _Avoid_: Session, quiz, lesson

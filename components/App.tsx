@@ -19,7 +19,7 @@ import { Photo } from "./Photo";
 import { Read } from "./Read";
 import { Safe } from "./Safe";
 import { Starters, Tell } from "./Tell";
-import { Bhulakkad, RoundButton, Screen, type StarterName } from "./ui";
+import { Jumbo, RoundButton, Screen, type StarterName } from "./ui";
 import { Visit } from "./Visit";
 
 type View =
@@ -97,7 +97,7 @@ export default function App() {
     if (newLines.length) change(book.id, () => ({ newLines }));
   }
 
-  if (view.at === "loading") return <Screen><Bhulakkad mood="awake" /></Screen>;
+  if (view.at === "loading") return <Screen><Jumbo mood="awake" /></Screen>;
   if (view.at === "languages")
     return (
       <Languages
@@ -162,7 +162,7 @@ export default function App() {
         onAttempt={record}
         onFinished={() => {
           change(book.id, (b) => ({ finishedOn: b.finishedOn ?? today() }));
-          prepare(book, book.pages.slice(0, 10), "bhulakkad");
+          prepare(book, book.pages.slice(0, 10), "jumbo");
           setView({ at: "finished", id: book.id });
         }}
       />
@@ -194,7 +194,7 @@ export default function App() {
         onAttempt={record}
         onFinished={() => {
           localStorage.setItem("practisedOn", today());
-          // Bhulakkad is the reward, on the days he is awake.
+          // Jumbo is the reward, on the days he is awake.
           const awake = speakable.find(isAwake);
           setView(awake ? { at: "visit", id: awake.id } : { at: "dailyDone" });
         }}
@@ -257,7 +257,7 @@ function DailyDone({ lang, onHome, onCheck }: { lang: LangCode; onHome: () => vo
         </>
       }
     >
-      <Bhulakkad mood="happy" />
+      <Jumbo mood="happy" />
       <p className="question">{phrase(lang, "dailyDone")}</p>
     </Screen>
   );
@@ -277,7 +277,7 @@ function Finished({ lang, onHome, onWake }: { lang: LangCode; onHome: () => void
         </>
       }
     >
-      <Bhulakkad mood="asleep" />
+      <Jumbo mood="asleep" />
       <p className="question">{phrase(lang, "finished")}</p>
     </Screen>
   );
